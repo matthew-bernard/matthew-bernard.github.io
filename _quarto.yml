@@ -12,6 +12,10 @@ website:
     contents:
       - text: "Home"
         href: "index.html"
+      - section: "ScaleSpec"
+        contents:
+          - text: "Slides"
+            href: https://matthew-bernard.github.io/scalespec/scalespec-slides.html
       - section: "Thesis notes"
         contents:
           - text: "TRS spectrum (2026-11-10)"

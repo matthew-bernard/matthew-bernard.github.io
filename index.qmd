@@ -7,6 +7,9 @@ subtitle: "Welcome to my research notes."
 
 ## Recent updates
 
+**[Scalable Optimization Across Spectral Regimes of Top-to-Random Shuffles](https://matthew-bernard.github.io/scalespec/scalespec-slides.html)**  
+Stat 243 project (`scalespec` in Python & `scalespecR` in R) linking top-to-random shuffle spectra to first-order, adaptive, and second-order optimization on synthetic and Elliptic++ temporal graphs, 2026-12-01
+
 [Spectrum of the Top-to-Random Chain on Two-Coloured Words](/2026-11-10-trs/index.html)
 
 *A note based on discussions with Professor Steven N. Evans, 2026-11-10*
