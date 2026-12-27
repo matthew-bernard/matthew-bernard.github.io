@@ -1,0 +1,12 @@
+{
+  "language": "python",
+  "package": "scalespec",
+  "seed": 42,
+  "lr": 0.01,
+  "n_values": [
+    2,
+    3,
+    4,
+    5
+  ]
+}

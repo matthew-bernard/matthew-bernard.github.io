@@ -1,0 +1,99 @@
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\usepackage[preprint]{icml2026}
+
+\usepackage{placeins}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% --- TikZ / pgfplots (used by the raw-LaTeX figures in the .qmd) ---
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+
+% --- Table support (pandoc may still emit longtable for any pipe table) ---
+\usepackage{array}
+\usepackage{calc}
+\usepackage{longtable}
+
+% longtable refuses to run in two-column mode; run it as single-column
+% inside a group so any pandoc pipe table still compiles.
+\makeatletter
+\let\oldlongtable\longtable
+\let\endoldlongtable\endlongtable
+\renewenvironment{longtable}[1][]{%
+  \par\begingroup\@twocolumnfalse\small\oldlongtable
+}{%
+  \endoldlongtable\endgroup\par
+}
+\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+\setlist{itemsep=1pt,topsep=2pt}
+\raggedbottom
+
+% --- Syntax-highlighting macros for fenced code blocks (bash, python, yaml) ---
+$if(highlighting-macros)$
+$highlighting-macros$
+$endif$
+
+% --- Anything Quarto/pandoc injects via header-includes ---
+$for(header-includes)$
+$header-includes$
+$endfor$
+
+\date{December 1, 2026}
+\icmltitlerunning{$running-title$}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{$title$}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Matthew Bernard}{ucb}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{ucb}{Department of Statistics, University of California, Berkeley, CA, USA}
+
+  \icmlcorrespondingauthor{Matthew Bernard}{mattb@berkeley.edu}
+
+  \icmlkeywords{$keywords$}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+$abstract$
+\end{abstract}
+
+$for(include-before)$
+$include-before$
+$endfor$
+
+$body$
+
+$for(include-after)$
+$include-after$
+$endfor$
+
+\end{document}

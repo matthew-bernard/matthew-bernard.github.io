@@ -1,0 +1,19 @@
+project:
+  name: scalespec
+  seed: 42
+spectral:
+  n_values: [2, 3, 4, 5]
+  exact: true
+  simulate_markov_chain: true
+optimization:
+  methods: [SGD, Momentum, RMSProp, Adam, AdamW, Newton]
+  learning_rates: [0.001, 0.01]
+precision:
+  modes: [fp64, fp32, bf16]
+models:
+  architectures: [MLP, GraphSAGE]
+  hidden_widths: [32, 64, 128]
+inference:
+  paired_bootstrap: true
+  confidence_level: 0.95
+  bootstrap_replicates: 2000
