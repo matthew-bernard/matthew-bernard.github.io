@@ -8,8 +8,7 @@ A dual-language computational framework (`scalespec` in Python and `scalespecR` 
 
 | File | Description |
 | :--- | :--- |
-| [Matthew_Bernard.mp4](Matthew_Bernard.mp4) | Project video presentation (Stat 243 Fall 2026) |
-| [scalespec-paper.pdf](scalespec-paper.pdf) | Rendered ICML-formatted manuscript PDF (source: `scalespec-paper.qmd`) |
+| [paper.pdf](paper.pdf) | Rendered ICML-formatted manuscript PDF (source: `scalespec-paper.qmd`) |
 | [slides.pdf](slides.pdf) | Presentation deck PDF (exported from `slides.html` via `export_pdf.sh`) |
 | [slides.html](slides.html) | Standalone HTML slides (click-to-flip dark/light Elliptic++ graph figures) |
 
@@ -26,7 +25,7 @@ A dual-language computational framework (`scalespec` in Python and `scalespecR` 
    ```bash
    bash bootstrap.sh
    ```
-   This provisions `scalespec` and `scalespecR`, runs `pytest` and R unit tests, verifies cross-language parity, generates figures, injects results, and renders `scalespec-paper.pdf` and `scalespec-slides.{html,pdf}`.
+   This provisions `scalespec` and `scalespecR`, runs `pytest` and R unit tests, verifies cross-language parity, generates figures, injects results, and renders `paper.pdf` and `scalespec-slides.{html,pdf}`.
 
 2. **Re-run the pipeline without regenerating source files:**
    ```bash
@@ -80,11 +79,10 @@ cp scalespec-paper.qmd scalespec-paper-run2.qmd
 ├── export_pdf.sh                   # Exports slides.html to slides.pdf
 ├── scalespec-paper.qmd             # Primary Quarto research manuscript
 ├── scalespec-paper.tex             # Generated LaTeX source
-├── scalespec-paper.pdf             # Rendered ICML-formatted manuscript PDF
+├── paper.pdf                       # Rendered ICML-formatted manuscript PDF
 ├── scalespec-slides.qmd            # Reveal.js presentation source
 ├── slides.html           # Interactive HTML slide deck
 ├── slides.pdf            # Exported PDF slide deck
-├── Matthew_Bernard.mp4             # Recorded project presentation video
 ├── references.bib                  # BibTeX bibliography
 ├── icml2026-template.tex           # Quarto LaTeX template
 ├── icml2026.sty                    # ICML 2026 LaTeX style file
@@ -137,4 +135,4 @@ cp scalespec-paper.qmd scalespec-paper-run2.qmd
 ## Notes on Dataset & Reproducibility
 
 - Raw Elliptic++ CSV files are excluded from Git via `.gitignore` (`data/`). When CSVs are absent, the core `scalespec`/`scalespecR` pipeline falls back cleanly to the deterministic synthetic temporal-block benchmark.
-- AI assistance was used to help scaffold code, automation scripts, and formatting pipelines; analysis, interpretation, and the recorded presentation are my own work.
+- AI assistance was used to help scaffold code, automation scripts, and formatting pipelines; analysis and interpretation are my own work.
