@@ -5,3 +5,34 @@ _freeze/
 
 /.quarto/
 **/*.quarto_ipynb
+
+# Local speaker-notes slides, proposal drafts & temporary LaTeX build files
+scalespec/slides-0.*
+scalespec/proposal.*
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Local videos, speaker-notes slides, proposal drafts & build clutter
+*.mp4
+scalespec/slides-0.*
+scalespec/proposal.*
+scalespec/derive.pdf
+scalespec/summary.*
+scalespec/mini-project.tex
+scalespec/notes.txt
+*.egg-info/
+__pycache__/
+.pytest_cache/
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.toc
