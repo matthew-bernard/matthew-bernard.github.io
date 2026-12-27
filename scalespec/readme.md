@@ -2,13 +2,13 @@
 
 **Scalable Optimization Across Spectral Regimes of Top-to-Random Shuffles**
 
-A dual-language computational framework (`scalespec` in Python and `scalespecR` in R) linking exact spectral diagnostics of top-to-random shuffles on unlabeled balanced binary words (\(\gamma_n = 1/n\), \(\tau_{\mathrm{rel}} = n\)) to stochastic minibatch sampling (`uniform`, `markov`, `block`), gradient variance, optimization solvers (`GD`, `SGD`, `Momentum`, `RMSProp`, `Adam`, `AdamW`, `Newton`), numerical precision (`fp64`, `fp32`, simulated `bf16`), and the real **Elliptic++** Bitcoin temporal graph benchmark.
+A dual-language computational framework (`scalespec` in Python and `scalespecR` in R) for spectral diagnostics-informed first-order, adaptive, and second-order optimization (`GD`, `SGD`, `Momentum`, `RMSProp`, `Adam`, `AdamW`, `Newton`) using top-to-random shuffles on unlabeled balanced binary words (\(\gamma_n = 1/n\), \(\tau_{\mathrm{rel}} = n\)) across minibatch schedulers (`uniform`, `markov`, `block`) and numerical precisions (`fp64`, `fp32`, simulated `bf16`), demonstrated on synthetic benchmarks and the real **Elliptic++** Bitcoin temporal graph.
 
 ## Project Deliverables
 
 | File | Description |
 | :--- | :--- |
-| [paper.pdf](paper.pdf) | Rendered ICML-formatted manuscript PDF (source: `scalespec-paper.qmd`) |
+| [paper.pdf](paper.pdf) | Rendered ICML-formatted manuscript PDF (source: `paper.qmd`) |
 | [slides.pdf](slides.pdf) | Presentation deck PDF (exported from `slides.html` via `export_pdf.sh`) |
 | [slides.html](slides.html) | Standalone HTML slides (click-to-flip dark/light Elliptic++ graph figures) |
 
@@ -25,7 +25,7 @@ A dual-language computational framework (`scalespec` in Python and `scalespecR` 
    ```bash
    bash bootstrap.sh
    ```
-   This provisions `scalespec` and `scalespecR`, runs `pytest` and R unit tests, verifies cross-language parity, generates figures, injects results, and renders `paper.pdf` and `scalespec-slides.{html,pdf}`.
+   This provisions `scalespec` and `scalespecR`, runs `pytest` and R unit tests, verifies cross-language parity, generates figures, injects results, and renders `paper.pdf` and `slides.{html,pdf}`.
 
 2. **Re-run the pipeline without regenerating source files:**
    ```bash
@@ -40,16 +40,16 @@ A dual-language computational framework (`scalespec` in Python and `scalespecR` 
 
 4. **Render the paper and slides directly (prose/layout edits only):**
    ```bash
-   quarto render scalespec-paper.qmd --to pdf
-   quarto render scalespec-slides.qmd
+   quarto render paper.qmd --to pdf
+   quarto render slides.qmd
    ```
 
 ## Testing Parameter Changes Safely
 
-When experimenting with new hyperparameters (`--seed` or `--lr`), target a separate `.qmd` copy so `scalespec-paper.qmd` stays untouched:
+When experimenting with new hyperparameters (`--seed` or `--lr`), target a separate `.qmd` copy so `paper.qmd` stays untouched:
 
 ```bash
-cp scalespec-paper.qmd scalespec-paper-run2.qmd
+cp paper.qmd scalespec-paper-run2.qmd
 ./run_pipeline.sh --qmd scalespec-paper-run2.qmd --seed random --lr 0.005
 ```
 
@@ -60,7 +60,7 @@ cp scalespec-paper.qmd scalespec-paper-run2.qmd
 
 | Flag | Description | Example |
 | :--- | :--- | :--- |
-| `--qmd <file>` | Target Quarto manuscript for result injection and PDF rendering (default: `scalespec-paper.qmd`) | `--qmd scalespec-paper-run2.qmd` |
+| `--qmd <file>` | Target Quarto manuscript for result injection and PDF rendering (default: `paper.qmd`) | `--qmd scalespec-paper-run2.qmd` |
 | `--seed <int\|random>` | Override `project.seed` in `config.yaml` (`42` by default, or `random` for entropy-based seed) | `--seed random` |
 | `--lr <float>` | Override learning rate across optimizer benchmarks | `--lr 0.005` |
 
@@ -77,10 +77,10 @@ cp scalespec-paper.qmd scalespec-paper-run2.qmd
 ├── run_elliptic_gpu.py             # Elliptic++ GPU vs. CPU 60-run benchmark script
 ├── plot_elliptic_paper_figs.py     # Generates Elliptic++ benchmark & graph topology figures
 ├── export_pdf.sh                   # Exports slides.html to slides.pdf
-├── scalespec-paper.qmd             # Primary Quarto research manuscript
-├── scalespec-paper.tex             # Generated LaTeX source
+├── paper.qmd                       # Primary Quarto research manuscript
+├── paper.tex                       # Generated LaTeX source
 ├── paper.pdf                       # Rendered ICML-formatted manuscript PDF
-├── scalespec-slides.qmd            # Reveal.js presentation source
+├── slides.qmd                      # Reveal.js presentation source
 ├── slides.html           # Interactive HTML slide deck
 ├── slides.pdf            # Exported PDF slide deck
 ├── references.bib                  # BibTeX bibliography
