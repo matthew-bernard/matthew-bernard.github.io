@@ -1,14 +1,14 @@
 ---
 title: "Home"
-subtitle: "Welcome to my research notes."
+subtitle: "Notes, preprints, data outputs, and code across statistics, machine learning, and spectral methods."
 ---
 
 [GitHub](https://github.com/matthew-bernard){.btn .btn-primary target="_blank" rel="noopener noreferrer"}
 
 ## Recent updates
 
-**[Scalable Optimization Across Spectral Regimes of Top-to-Random Shuffles](/scalespec/)**  
-Stat 243 project (`scalespec` in Python & `scalespecR` in R) for spectral diagnostics-informed first-order, adaptive, and second-order optimization using top-to-random shuffles on temporal graphs, demonstrated on synthetic benchmarks and Elliptic++, 2026-12-01
+**[Scalable Optimization Across Spectral Regimes of Top-to-Random Shuffles (December 16, 2026)](https://github.com/matthew-bernard/ScaleSpec/blob/main/paper.pdf)**  
+A dual-language (Python & R) spectral optimization method integrating spectral analysis, Markov dependence-aware sampling, stochastic gradient estimation, adaptive optimization, and empirical validation for scalable learning on temporal graphs, demonstrated through synthetic benchmarks and real-world temporal networks, including Elliptic++.
 
 [Spectrum of the Top-to-Random Chain on Two-Coloured Words](/2026-11-10-trs/index.html)
 

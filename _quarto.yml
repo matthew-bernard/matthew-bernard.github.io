@@ -10,14 +10,14 @@ project:
 
 website:
   title: "Research & Code — Matthew Bernard"
-  site-url: "https://github.io"
+  site-url: "https://matthew-bernard.github.io"
   sidebar:
     style: "docked"
     search: true
     contents:
       - text: "Home"
         href: "index.html"
-      - text: "ScaleSpec"
+      - text: "ScaleSpec (2026-12-16)"
         href: "scalespec/index.html"
       - text: "TRS spectrum (2026-11-10)"
         href: "2026-11-10-trs/index.html"
