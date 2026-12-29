@@ -10,10 +10,10 @@ subtitle: "Notes, preprints, data outputs, and code across statistics, machine l
 **[Scalable Optimization Across Spectral Regimes of Top-to-Random Shuffles (December 16, 2026)](https://github.com/matthew-bernard/ScaleSpec/blob/main/paper.pdf)**  
 A dual-language (Python & R) spectral optimization method integrating spectral analysis, Markov dependence-aware sampling, stochastic gradient estimation, adaptive optimization, and empirical validation for scalable learning on temporal graphs, demonstrated through synthetic benchmarks and real-world temporal networks, including Elliptic++.
 
-[Spectrum of the Top-to-Random Chain on Two-Coloured Words](/2026-11-10-trs/index.html)
+[Spectrum of the Top-to-Random Chain on Two-Coloured Words](/TRS-Spectrum-2026-11-10/index.html)
 
 *A note based on discussions with Professor Steven N. Evans, 2026-11-10*
 
-[Spectral Degeneracies of a Top-to-Random Shuffle on Balanced Binary Words](/2026-11-03-trs/index.html)
+[Spectral Degeneracies of a Top-to-Random Shuffle on Balanced Binary Words](/TRS-Spectrum-2026-11-03/index.html)
 
 *A note based on discussions with Professor Steven N. Evans, 2026-11-03*

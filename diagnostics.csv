@@ -1,0 +1,9 @@
+metric,value
+tau_int_n3,3.645
+tau_int_n6,7.365
+tau_eff_h32,2748.8
+bf16_drift_h32,0.0316
+tau_eff_h64,4295.4
+bf16_drift_h64,0.0284
+tau_eff_h128,7196.5
+bf16_drift_h128,0.0287

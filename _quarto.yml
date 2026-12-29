@@ -4,9 +4,9 @@ project:
   execute-dir: project
   render:
     - "index.qmd"
-    - "scalespec/paper.qmd"
-    - "2026-11-10-trs/paper.qmd"
-    - "2026-11-03-trs/paper.qmd"
+    - "ScaleSpec/paper.qmd"
+    - "TRS-Spectrum-2026-11-10/paper.qmd"
+    - "TRS-Spectrum-2026-11-03/paper.qmd"
 
 website:
   title: "Research & Code — Matthew Bernard"
@@ -18,11 +18,11 @@ website:
       - text: "Home"
         href: "index.html"
       - text: "ScaleSpec (2026-12-16)"
-        href: "scalespec/index.html"
+        href: "ScaleSpec/index.html"
       - text: "TRS spectrum (2026-11-10)"
-        href: "2026-11-10-trs/index.html"
+        href: "TRS-Spectrum-2026-11-10/index.html"
       - text: "TRS spectrum (2026-11-03)"
-        href: "2026-11-03-trs/index.html"
+        href: "TRS-Spectrum-2026-11-03/index.html"
 
 format:
   html:

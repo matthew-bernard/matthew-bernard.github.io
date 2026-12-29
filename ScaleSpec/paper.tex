@@ -1,0 +1,4884 @@
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\usepackage[preprint]{icml2026}
+
+\usepackage{placeins}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% --- TikZ / pgfplots (used by the raw-LaTeX figures in the .qmd) ---
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+
+% --- Table support (pandoc may still emit longtable for any pipe table) ---
+\usepackage{array}
+\usepackage{calc}
+\usepackage{longtable}
+
+% longtable refuses to run in two-column mode; run it as single-column
+% inside a group so any pandoc pipe table still compiles.
+\makeatletter
+\let\oldlongtable\longtable
+\let\endoldlongtable\endlongtable
+\renewenvironment{longtable}[1][]{%
+  \par\begingroup\@twocolumnfalse\small\oldlongtable
+}{%
+  \endoldlongtable\endgroup\par
+}
+\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{#1}
+\setlist{itemsep=1pt,topsep=2pt}
+\raggedbottom
+
+% --- Syntax-highlighting macros for fenced code blocks (bash, python, yaml) ---
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+% --- Anything Quarto/pandoc injects via header-includes ---
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{capt-of}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\},fontsize=\small}
+\DefineVerbatimEnvironment{verbatim}{Verbatim}{breaklines,breakanywhere,fontsize=\small}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{5pt}%
+  \setlength{\belowdisplayskip}{5pt}%
+  \setlength{\abovedisplayshortskip}{4pt}%
+  \setlength{\belowdisplayshortskip}{4pt}%
+  \setlength{\textfloatsep}{10pt plus 2pt minus 2pt}%
+  \setlength{\floatsep}{9pt plus 2pt minus 2pt}%
+  \setlength{\dbltextfloatsep}{11pt plus 2pt minus 2pt}%
+  \setlength{\dblfloatsep}{10pt plus 2pt minus 2pt}%
+  \setlength{\intextsep}{8pt plus 2pt}%
+  \setlength{\parskip}{1.5pt}%
+}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+
+\date{December 1, 2026}
+\icmltitlerunning{Scalable Optimization Across Spectral Regimes}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Scalable Optimization Across Spectral Regimes of
+Top-to-Random Shuffles}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Matthew Bernard}{ucb}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{ucb}{Department of Statistics, University of California, Berkeley, CA, USA}
+
+  \icmlcorrespondingauthor{Matthew Bernard}{mattb@berkeley.edu}
+
+  \icmlkeywords{Markov chains, spectral theory, balanced binary words,
+top-to-random shuffle, stochastic sampling, gradient variance, adaptive
+optimization, numerical precision}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+We present a unified spectral and optimization framework built around
+top-to-random shuffles on unlabeled balanced binary words of length
+\(2n\). Using transition probabilities \(P(w \to w') = k/(2n)\), uniform
+stationary distributions \(\pi(w) = 1/\binom{2n}{n}\), eigenvalue
+multiplicities \(m_n(j)\), spectral gaps \(\gamma_n = 1/n\)
+(equivalently \(\mu_2 = 1 - |\lambda_2|\) for
+\(L_{\mathrm{rw}} = I - P\)), and relaxation times
+\(\tau_{\mathrm{rel}} = n\), we link Markov dependence to empirical
+stationarity checks, block-weighted estimators
+(\(\widehat{\mu}_{\mathrm{SMC}}\)), and gradient variance across
+uniform, Markov, and block sampling. These diagnostics inform
+first-order, momentum, adaptive, and Newton solvers across conditioning,
+precision (\texttt{fp64}, \texttt{fp32}, simulated \texttt{bf16}), model
+width, complexity regimes (\(\mathcal{O}(n\log n)\), convolutions,
+word-RAM/Four-Russians, and \(2^{\mathcal{O}((\log n)^c)}\)), and
+Elliptic++ temporal graph tasks (\texttt{1.4M+} nodes, \texttt{4.4M+}
+edges) via mirrored Python (\texttt{scalespec}) and R
+(\texttt{scalespecR}) packages.
+\end{abstract}
+
+
+\section{Introduction}\label{introduction}
+
+Temporal anomaly detection, rare-event risk scoring, and sequential
+graph learning require leakage-safe future predictors on dynamic graphs
+(transitions: transactions; states: wallets/addresses) under rare
+illicit vs.~licit labels and time shift
+\citep{weber2019elliptic, elmougy2023ellipticpp, ranshous2017short, bottou2018optimization}.
+Elliptic++ \citep{elmougy2023ellipticpp} extends the Elliptic Bitcoin
+dataset \citep{weber2019elliptic} for blockchain forensics and
+anti-money laundering (AML), mapping historical Bitcoin transfers
+(transactions as nodes or directed fund-flow edges; wallets as address
+nodes) across \texttt{1.4M+} nodes, \texttt{4.4M+} edges, and
+high-dimensional features (with deterministic synthetic fallbacks when
+CSVs are absent) under sparse labels and chronological drift. Unlike
+static cross-sectional classification, dynamic transaction networks
+exhibit evolving structural bursts, changing node degrees, and delayed
+label discovery, making strict chronological separation and
+dependence-aware sampling central to reliable evaluation.
+
+In temporal or block-structured training pipelines, correlated
+minibatches \(\mathcal{B}_k\) alter gradient variance, momentum
+\(\mathbf{m}_k\), adaptive second moments \(\mathbf{v}_k\), and
+stability across learning rates, batch sizes, weight decay, and
+widths---effects amplified by ill-conditioning or reduced precision
+(\texttt{fp64}, \texttt{fp32}, \texttt{bf16})
+\citep{robbins1951stochastic, higham2002accuracy, micikevicius2018mixed, duchi2011adagrad, kingma2015adam, loshchilov2019decoupled, polyak1964some, nesterov1983method}.
+When minibatches arrive from sequential regimes or correlated chains
+rather than independent uniform draws, consecutive gradient steps can
+reinforce directional drift or distort second-moment scaling, changing
+how aggressively a step size or regularization penalty behaves.
+
+Rather than relying on a single generator, our framework pairs a
+top-to-random multiset shuffle over
+\(\Omega = \bigsqcup_{b=1}^{K} \Omega_b\) (on balanced binary words of
+length \(2n\)) for Markov diagnostics and block scheduling with standard
+PRNG draws (\texttt{np.random.default\_rng}) for features, minibatch
+indices, initialization, and bootstrap resampling
+\citep{diaconis1986shuffling, diaconis1996logarithmic, choi2016doob, levin2017markov, aldous2014reversible}.
+Unlabeled balanced words of length \(2n\) (\(n\) zeros and \(n\) ones)
+yield transition probabilities \(P(w \to w') = k/(2n)\), uniform
+stationary distribution \(\pi(w) = 1/\binom{2n}{n}\), eigenvalue
+multiplicities \(m_n(j)\), spectral gap
+\(\gamma_n = 1 - |\lambda_2| = 1/n\) (equivalently
+\(\mu_2 = 1 - |\lambda_2|\) in the normalized random-walk Laplacian
+\(L_{\mathrm{rw}} = I - P\)), and relaxation time
+\(\tau_{\mathrm{rel}} = (1 - |\lambda_2|)^{-1} = n\)
+\citep{mednykh2015laplacians, mednykh2018circulant, mednykh2021cyclic, estelyi2022jacobian, cheeger1970lower, fiedler1973algebraic, chung1997spectral}.
+
+Connecting these spectral quantities to block-weighted/stratified
+estimators
+(\(\widehat{\mu}_{\mathrm{SMC}} = \sum_{b=1}^{K} \widehat{\pi}_b \widehat{\mu}_b\))
+and stochastic gradients clarifies how dependence inflates gradient
+variance and biases \(\mathbf{g}_k\) from
+\(\nabla\mathcal{L}_{\lambda}(\theta_k)\) relative to independent
+uniform sampling while curbing local drift compared with sticky block
+sampling
+\citep{efron1979bootstrap, efron1997improvements, politis1994stationary, kunsch1989jackknife}.
+Crucially, MCMC serves as a companion sampling and diagnostic
+mechanism---not an optimizer---while parameters are updated by gradient,
+momentum, adaptive, and curvature-aware solvers.
+
+We implement these components in two mirrored packages,
+\texttt{scalespec} in Python and \texttt{scalespecR} in R
+(\url{https://github.com/matthew-bernard/scalespec}, orchestrated via
+\texttt{bootstrap.sh}, \texttt{./run\_pipeline.sh},
+\texttt{validate\_cross\_lang.py}, and \texttt{inject\_results.py}),
+evaluating synthetic temporal-block benchmarks, \texttt{MLP} and causal
+\texttt{GraphSAGE} models, optimizers, precisions (\texttt{fp64},
+\texttt{fp32}, simulated \texttt{bf16} with master weights/loss
+scaling), complexity regimes---including \(\mathcal{O}(n\log n)\)
+mixing/spectral transforms, sub-quadratic convolutions,
+word-RAM/Four-Russians \(\log n\) factors, and quasi-polynomial
+\(2^{\mathcal{O}((\log n)^c)}\) symmetry decompositions
+\citep{cooley1965algorithm, karatsuba1962multiplication, arlazarov1970economical}---and
+Elliptic++ tasks across short- and long-run horizons.
+
+Our main contributions are summarized as follows:
+
+\begin{itemize}
+\item
+  \textbf{Exact spectral, Laplacian, and symmetry characterization:} We
+  formalize the top-to-random shuffle on \(\binom{2n}{n}\) unlabeled
+  binary words, slot-lumping transition probabilities \(k/(2n)\), the
+  uniform stationary law \(1/\binom{2n}{n}\), multiplicities \(m_n(j)\),
+  spectral gap \(1 - |\lambda_2| = 1/n\) and Laplacian
+  \(\mu_2 = 1 - |\lambda_2|\), relaxation time
+  \(\tau_{\mathrm{rel}} = (1 - |\lambda_2|)^{-1} = n\),
+  graph-automorphism and Laplacian spectral links
+  \citep{mednykh2015laplacians, mednykh2018circulant, mednykh2021cyclic, estelyi2022jacobian},
+  and complexity regimes from \(\mathcal{O}(n\log n)\) to
+  \(2^{\mathcal{O}((\log n)^c)}\)
+  \citep{cooley1965algorithm, karatsuba1962multiplication, arlazarov1970economical}.
+\item
+  \textbf{Empirical stationarity, autocorrelation, and sampling
+  trade-offs:} We connect Markov mixing and observable autocorrelation
+  to empirical stationary checks (\(\hat{\pi}_T(w)\)
+  vs.~\(1/\binom{2n}{n}\)), effective sample size, block-weighted
+  estimators (\(\widehat{\mu}_{\mathrm{SMC}}\)), gradient variance, and
+  side-by-side comparisons of \texttt{uniform}, \texttt{markov}, and
+  \texttt{block} sampling
+  \citep{levin2017markov, politis1994stationary, kunsch1989jackknife}.
+\item
+  \textbf{Optimization, curvature, and numerical precision analysis:} We
+  evaluate gradient descent, \texttt{SGD}, Momentum, \texttt{RMSProp},
+  \texttt{Adam}, \texttt{AdamW}, and Newton methods across conditioning
+  \(\kappa(\mathbf{H}_k) = \lambda_{\max}/\lambda_{\min}\), hidden
+  widths, and \texttt{fp64}, \texttt{fp32}, and simulated \texttt{bf16}
+  precision
+  \citep{robbins1951stochastic, higham2002accuracy, micikevicius2018mixed, duchi2011adagrad, kingma2015adam, loshchilov2019decoupled, polyak1964some, nesterov1983method}.
+\item
+  \textbf{Mirrored Python and R implementations with paired statistical
+  inference:} We provide \texttt{scalespec} and \texttt{scalespecR} with
+  unit tests, cross-language validation, paired seed contrasts
+  \(\Delta_s = M_{A,s} - M_{B,s}\), multiple bootstrap confidence
+  intervals (normal, percentile, \(.632/.632+\), test-set), and
+  automated Quarto result injection
+  \citep{efron1979bootstrap, efron1997improvements}.
+\item
+  \textbf{Temporal graph-learning evaluation:} We evaluate transaction
+  (\texttt{tx\_node}), wallet (\texttt{addr\_wallet}), and causal graph
+  (\texttt{tx\_graph}) prediction on Elliptic++
+  \citep{weber2019elliptic, elmougy2023ellipticpp} under chronological
+  splits (\(t \le 34\), \(34 < t \le 41\), \(t > 41\)), causal message
+  passing (\(t_{\mathrm{src}} \le t_{\mathrm{dst}}\)), and class
+  imbalance
+  \citep{hamilton2017inductive, velickovic2018graph, xu2019powerful, gilmer2017neural}.
+\end{itemize}
+
+\section{Preliminaries and Problem
+Formulation}\label{preliminaries-and-problem-formulation}
+
+\subsection{Universal Data Abstraction and Temporal
+Splits}\label{universal-data-abstraction-and-temporal-splits}
+
+We represent an input dataset as a timestamped collection
+
+\[
+\mathcal{D} = \{(x_i, y_i, t_i)\}_{i=1}^{N},
+\]
+
+where \(x_i \in \mathbb{R}^{d}\) denotes a feature vector, \(y_i\) is a
+target variable, and \(t_i\) is the observation time. When relational
+structure is present, we additionally represent the dataset through a
+directed edge set \(\mathcal{E} \subseteq \{1,\ldots,N\}^{2}\). Having a
+single uniform tuple representation \((x_i, y_i, t_i)\) paired with an
+optional edge set \(\mathcal{E}\) allows synthetic block generators,
+tabular datasets, transaction records, wallet aggregates, and causal
+transaction graphs to share common sampling utilities, split boundaries,
+and diagnostic loggers without bespoke data-loading branches for every
+experiment.
+
+For controlled synthetic benchmarks, \texttt{generate\_temporal\_blocks}
+in \texttt{scalespec/datasets.py} and \texttt{scalespecR/R/datasets.R}
+generates \(K\) contiguous blocks with features shifted by block index
+(\(X \sim \mathcal{N}(0.5 b, I)\)) and Gaussian label noise
+(\(\epsilon \sim \mathcal{N}(0, 0.25^2)\)), while tabular and graph
+adapters expose the same interface across both languages and benchmark
+tasks---including deterministic synthetic fallbacks when CSVs are
+absent. Figure \iffalse\fi\ref{fig:network-partition} illustrates the
+resulting leakage-safe block partitioning across chronological windows
+alongside dense intra-block mixing and directed causal coupling between
+relational neighborhoods. In dynamic transaction networks, block-level
+regime shifts also interact with heavy-tailed degree distributions,
+sudden bursts of activity during market volatility, and sparse
+ground-truth labels, making consistent block and temporal indexing
+essential before any model weights are updated. When a block shift
+changes feature baselines from \(0.5b\) to \(0.5(b+1)\) while label
+noise remains \(\mathcal{N}(0, 0.25^2)\), a model trained on a single
+block can overfit local offsets unless minibatch sampling mixes across
+blocks or reweights strata appropriately.
+
+For leakage-safe evaluation, observations are partitioned into training,
+validation, and testing sets:
+
+\[
+\begin{aligned}
+\mathcal{I}_{\mathrm{train}} &= \{i : t_i \le T_{\mathrm{train}}\}, \\
+\mathcal{I}_{\mathrm{val}}   &= \{i : T_{\mathrm{train}} < t_i \le T_{\mathrm{val}}\}, \\
+\mathcal{I}_{\mathrm{test}}  &= \{i : t_i > T_{\mathrm{val}}\}.
+\end{aligned}
+\]
+
+For the Elliptic++ experiments, we use
+\((T_{\mathrm{train}}, T_{\mathrm{val}}) = (34, 41)\)
+\citep{weber2019elliptic, elmougy2023ellipticpp}. This chronological
+split mirrors realistic deployment conditions where models are fitted on
+past activity up to step \(34\), tuned for decision thresholds and
+regularization on steps \(35\) through \(41\), and evaluated on unseen
+future steps beyond \(41\) without shuffling future information back
+into earlier training folds.
+
+For relational models, causal message passing restricts permitted edges
+to
+
+\[
+\mathcal{E}_{\mathrm{causal}} = \{(i,j) \in \mathcal{E} : t_{\mathrm{src}} \le t_{\mathrm{dst}}\},
+\]
+
+preventing future observations from leaking into representations of
+earlier states
+\citep{hamilton2017inductive, velickovic2018graph, xu2019powerful, gilmer2017neural}.
+In dynamic financial and transaction graphs, nodes and edges appear in
+bursts over time, so enforcing strict temporal boundaries on both split
+membership and neighborhood aggregation ensures that validation and test
+evaluations reflect causal forecasting rather than hindsight leakage.
+Moreover, filtering \(\mathcal{E}\) to \(\mathcal{E}_{\mathrm{causal}}\)
+changes effective in-degrees and out-degrees across time steps, which
+directly affects neighbor-normalized aggregations and gradient scales
+across chronological epochs. If a transaction or address at time
+\(t_{\mathrm{dst}}\) aggregates messages from a counterparty observed
+only at a later timestamp \(t_{\mathrm{src}} > t_{\mathrm{dst}}\),
+validation and test scores can appear artificially optimistic while
+failing under live causal streaming.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/network_partition.pdf}
+\caption{Multi-scale structural decomposition of evolving relational networks: (a) partitioning observations into leakage-safe temporal blocks $\Omega_b$, and (b) dense intra-block shuffling paired with directed causal message passing ($t_{\mathrm{src}} \le t_{\mathrm{dst}}$).}
+\label{fig:network-partition}
+\end{figure*}
+
+\iffalse
+
+\begin{figure}
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/network_partition.png}
+
+}
+
+\caption{\textbf{Figure 1.} Multi-scale structural decomposition of
+evolving relational networks: (a) partitioning observations into
+leakage-safe temporal blocks \(\Omega_b\), and (b) dense intra-block
+shuffling paired with directed causal message passing
+(\(t_{\mathrm{src}} \le t_{\mathrm{dst}}\)).}
+
+\end{figure}%
+
+\fi
+
+\subsection{Objective, Stochastic Gradients, and Asymptotic
+Limits}\label{objective-stochastic-gradients-and-asymptotic-limits}
+
+Let \(N_{\mathrm{train}} = |\mathcal{I}_{\mathrm{train}}|\). We optimize
+model parameters \(\theta \in \mathbb{R}^{p}\) by minimizing the
+regularized empirical risk
+
+\[
+\mathcal{L}_{\lambda}(\theta) = \frac{1}{N_{\mathrm{train}}} \sum_{i \in \mathcal{I}_{\mathrm{train}}} \ell_i(\theta) + \frac{\lambda}{2}\|\theta\|_2^2,
+\]
+
+with binary cross-entropy \(\ell_i(\theta)\), using a multilayer
+perceptron (\texttt{MLP}) for tabular/feature inputs or a causal
+\texttt{GraphSAGE} model for relational data
+\citep{hamilton2017inductive, bottou2018optimization}. The \(\ell_2\)
+penalty \(\frac{\lambda}{2}\|\theta\|_2^2\) anchors parameter norms
+against collinear features and rare-class separation in logistic and
+neural classifiers, shifting curvature eigenvalues upward by \(\lambda\)
+and improving numerical conditioning when empirical covariance matrices
+have near-zero modes.
+
+For a minibatch \(\mathcal{B}_k\) of size \(B\), the stochastic gradient
+and Hessian are
+
+\[
+\begin{aligned}
+\mathbf{g}_k &= \frac{1}{B} \sum_{i \in \mathcal{B}_k} \nabla_{\theta}\ell_i(\theta_k) + \lambda\theta_k, \\
+\mathbf{H}_k &= \nabla^2\mathcal{L}_{\lambda}(\theta_k),
+\end{aligned}
+\]
+
+with local condition number
+
+\[
+\kappa(\mathbf{H}_k) = \frac{\lambda_{\max}(\mathbf{H}_k)}{\lambda_{\min}(\mathbf{H}_k)}
+\]
+
+when \(\mathbf{H}_k\) is positive definite. We solve
+\(\mathbf{H}_k\Delta\theta_k = -\nabla\mathcal{L}_{\lambda}(\theta_k)\)
+directly (avoiding explicit \(\mathcal{O}(p^3)\) inversion), contrasting
+Newton updates \(\theta_{k+1} = \theta_k + \Delta\theta_k\) and gradient
+descent
+\(\theta_{k+1} = \theta_k - \eta\nabla\mathcal{L}_{\lambda}(\theta_k)\)
+against \texttt{SGD}, Momentum, \texttt{RMSProp}, \texttt{Adam}, and
+\texttt{AdamW} across conditioning, oscillations, learning rates, batch
+sizes, weight decay, and widths
+\citep{polyak1964some, nesterov1983method, duchi2011adagrad, kingma2015adam, loshchilov2019decoupled}.
+When \(\kappa(\mathbf{H}_k)\) is large, curvature along top eigenvectors
+dictates the maximum stable learning rate
+\(\eta < 2/\lambda_{\max}(\mathbf{H}_k)\) for plain gradient descent,
+whereas progress along flat directions governed by
+\(\lambda_{\min}(\mathbf{H}_k)\) proceeds at rate
+\(1 - \eta\lambda_{\min}(\mathbf{H}_k)\), explaining why ill-conditioned
+problems exhibit slow convergence or step-size sensitivity.
+
+Under regularity and sampling conditions, the empirical objective
+converges almost surely to its population risk:
+
+\[
+\begin{aligned}
+\lim_{N_{\mathrm{train}} \to \infty} \mathcal{L}_{\lambda}(\theta)
+&= \mathbb{E}_{(x,y)}\big[\ell(\theta;x,y)\big] \\
+&\quad + \frac{\lambda}{2}\|\theta\|_2^2 \quad \text{a.s.}
+\end{aligned}
+\]
+
+Under i.i.d. uniform sampling (\(\tau_{\mathrm{int}} = 1\),
+\(\mathrm{ESS} \approx T\)), serial correlation vanishes and per-step
+gradient variance is minimal, whereas dependent sampling inflates
+asymptotic gradient variance roughly by the integrated autocorrelation
+time
+(\(\sigma^2_{\mathrm{Markov}} \approx \sigma^2_{\mathrm{iid}} \cdot \tau_{\mathrm{int}}\)
+with \(\tau_{\mathrm{int}} = \mathcal{O}(n)\) when governed by spectral
+gap \(\gamma_n = 1/n\)), while still avoiding the severe local drift of
+sticky contiguous block sampling (\texttt{strategy="block"}).
+
+Let \((X_k)\) denote a stationary Markov chain with transition operator
+\(P\) and stationary distribution \(\pi\). For a centered scalar
+observable \(f\), define its lag-\(r\) autocorrelation by
+
+\[
+\rho_f(r) = \frac{\operatorname{Cov}_{\pi}(f(X_0),f(X_r))}{\operatorname{Var}_{\pi}(f(X_0))},
+\]
+
+and its integrated autocorrelation time by
+\(\tau_{\mathrm{int}}(f) = 1 + 2\sum_{r=1}^{\infty}\rho_f(r)\) when
+convergent.
+
+Under stationary central-limit conditions, the sample mean satisfies
+
+\[
+\sqrt{T}\,\overline{f}_T \xrightarrow{d} \mathcal{N}\!\left(0, \sigma_f^2\tau_{\mathrm{int}}(f)\right),
+\]
+
+where \(\overline{f}_T = \frac{1}{T}\sum_{k=1}^{T}f(X_k)\) and
+\(\sigma_f^2 = \operatorname{Var}_{\pi}(f)\). For reversible chains, the
+absolute spectral gap \(\gamma = 1 - |\lambda_2(P)|\) measures
+asymptotic contraction toward stationarity, with smaller gaps indicating
+slower relaxation and longer persistence
+\citep{levin2017markov, diaconis1996logarithmic, aldous2014reversible}.
+Even when a Markov chain is non-reversible---as is the case for
+top-to-random shuffles where forward and backward slot insertions
+differ---its singular values and subdominant eigenvalue modulus
+\(|\lambda_2(P)|\) still bound how rapidly non-stationary perturbations
+contract in \(L_2\) and sup-norm senses.
+
+For vector-valued stochastic gradients, the covariance matrix is
+
+\[
+\boldsymbol{\Sigma}_{g} = \mathbb{E}\!\left[(\mathbf{g}_k-\mathbb{E}\mathbf{g}_k)(\mathbf{g}_k-\mathbb{E}\mathbf{g}_k)^\top\right],
+\]
+
+with trace \(V_g = \operatorname{tr}(\boldsymbol{\Sigma}_g)\) as an
+aggregate variance diagnostic paired with coordinate- and block-level
+checks because distinct samplers can share aggregate variance while
+differing in directional persistence.
+
+\subsection{Spectral Structure of Top-to-Random Shuffles on Balanced
+Binary
+Words}\label{spectral-structure-of-top-to-random-shuffles-on-balanced-binary-words}
+
+We study a finite-state Markov chain on unlabeled balanced binary words
+of length \(2n\) containing \(n\) zeros and \(n\) ones (equivalently
+\(n\) red and \(n\) green symbols) over partitioned blocks
+\(\Omega = \bigsqcup_{b=1}^{K} \Omega_b\):
+
+\[
+\Omega_n = \left\{\, w=(w_1,\ldots,w_{2n}) \in \{0,1\}^{2n} : \sum_{i=1}^{2n} w_i = n \,\right\}.
+\]
+
+Because the \(n\) zeros and \(n\) ones are unlabeled
+(indistinguishable), the state space has cardinality
+\(|\Omega_n| = \binom{2n}{n}\) rather than \((2n)!\)
+\citep{diaconis1986shuffling, choi2016doob}. Working on unlabeled
+balanced words rather than full permutations of \(2n\) elements
+collapses \((2n)!/(n!)^2\)-fold label symmetries into a single
+equivalence class per distinct binary string, making exact spectral
+verification feasible for small \(n\) while retaining exact
+combinatorial formulas for multiplicities, gaps, and relaxation times.
+
+At each step \(t = 1,\ldots,T\) in \texttt{simulate\_top\_to\_random},
+the chain pops the leading bit \(w_0\) and inserts it uniformly at one
+of the \(2n\) insertion slots (weight \(1/(2n)\) per slot). Because
+identical bits are indistinguishable, inserting \(w_0\) anywhere within
+a contiguous run of matching bits produces the same unlabeled word
+\(w'\); if \(k \ge 1\) insertion slots yield \(w'\), the one-step
+transition probability is \(P_n(w,w') = \frac{k}{2n}\), including
+self-loops of weight \(r_0/(2n)\) when the first \(r_0\) bits match
+\(w_0\) (for example, \(w=1100\) begins with a run of \(r_0 = 2\)
+identical bits, so inserting \(w_0\) into either of the first two slots
+leaves the word unchanged with probability \(P(w \to w) = 2/(2n)\)).
+Notice also that slot \(1\) (immediately after popping the leading bit)
+returns \(w_0\) to the top position, whereas slot \(2n\) places \(w_0\)
+at the very end of the remaining \(2n-1\) bits; counting every slot in
+\(\{1,\ldots,2n\}\) that yields the target string \(w'\) gives the exact
+lumping multiplicity \(k(w,w')\).
+
+Formally, letting \(T(x,r)\) denote the word obtained by removing the
+first symbol of \(x\) and inserting it at position \(r\),
+
+\[
+P_n(x,y) = \frac{1}{2n} \sum_{r=1}^{2n} \mathbf{1}\{T(x,r)=y\} = \frac{k(x,y)}{2n}.
+\]
+
+Every word \(w' \in \Omega_n\) has \(2n\) incoming slot transitions of
+weight \(1/(2n)\) (removing any bit of \(w'\) and placing it at the
+front), making \(P_n\) doubly stochastic and preserving the exact
+uniform stationary distribution over unlabeled words:
+
+\[
+\pi_n(w) = \frac{1}{\binom{2n}{n}}, \qquad w \in \Omega_n.
+\]
+
+Shuffling \texttt{{[}0{]}*n\ +\ {[}1{]}*n} at \(t=0\) initializes the
+chain directly from \(\pi_n\). Checking empirical visitation frequencies
+\(\hat{\pi}_T(w) = \frac{1}{T}\sum_{t=1}^T \mathbf{1}\{W_t = w\}\)
+against \(1/\binom{2n}{n}\) elevates a static algebraic steady-state
+property (\(\pi_n P_n = \pi_n\)) into a dynamic convergence diagnostic:
+it detects finite-sample burn-in and stickiness near initial states via
+\(d_{\mathrm{TV}}(\hat{\pi}_T, \pi_n)\) and
+\(\max_w |\hat{\pi}_T(w) - 1/\binom{2n}{n}|\), verifies that incoming
+transition mass balances across all \(\binom{2n}{n}\) states despite
+directional non-reversibility (\(P(w\to w') \ne P(w'\to w)\)), and
+catches subtle off-by-one slot-indexing bugs that break doubly
+stochastic symmetry.
+
+\subsubsection{Eigenvalue Structure and Spectral
+Degeneracies}\label{eigenvalue-structure-and-spectral-degeneracies}
+
+As a letter-projected quotient of the top-to-random shuffle on
+permutations \citep{diaconis1996logarithmic, choi2016doob}, \(P_n\) has
+eigenvalues
+
+\[
+\operatorname{Spec}(P_n) = \left\{ 1, \frac{j}{2n} : 0 \le j \le 2n-2 \right\},
+\]
+
+with \(\frac{2n-1}{2n}\) notably absent. This missing eigenvalue
+\(\frac{2n-1}{2n}\) is a signature algebraic feature of projecting the
+top-to-random shuffle onto two-letter balanced words: representations of
+the symmetric group that would produce \(\frac{2n-1}{2n}\) under full
+permutation shuffling either vanish or fold into lower-indexed quotient
+modes under the balanced-word projection.
+
+For \(0 \le j \le 2n-2\), setting \(L = 2n-2-j\) gives the multiplicity
+
+\[
+m_n(j) = \sum_{i=\max(0,L-n+1)}^{\min(L,n-1)} \binom{L}{i},
+\]
+
+and characteristic polynomial
+
+\[
+\begin{aligned}
+\chi_{P_n}(z) &= (z-1) \\
+&\quad \times \prod_{j=0}^{2n-2} \left(z-\frac{j}{2n}\right)^{m_n(j)},
+\end{aligned}
+\]
+
+satisfying \(1 + \sum_{j=0}^{2n-2} m_n(j) = \binom{2n}{n}\).
+
+Multiplicities \(m_n(j)\) govern how many orthogonal eigenmodes decay at
+rate \((j/(2n))^{2t}\) in the \(L_2\) expansion across all
+\(\binom{2n}{n}-1\) non-trivial modes:
+
+\[
+\|\mu_t - \pi_n\|_2^2 = \sum_{j=0}^{2n-2} \left(\frac{j}{2n}\right)^{2t} \sum_{k=1}^{m_n(j)} c_{j,k}^2.
+\]
+
+Because \(m_n(j)\) peaks combinatorially near \(j \approx n-1\)
+(\(m_n(j) \approx \binom{n-1}{\lfloor(n-1)/2\rfloor}\)),
+high-multiplicity bulk modes keep early transient error elevated at
+steps \(t \ll n\log n\) before dropping sharply once \(t\) passes the
+mixing threshold. Moreover, different observables project onto distinct
+eigenspaces: coarse global statistics like \(f_{\mathrm{half}}\) align
+primarily with low-multiplicity top modes (\(j=2n-2\), where
+\(L=0 \implies m_n(2n-2)=1\)), whereas fine-grained word indicators
+\(\mathbf{1}\{W_t = w\}\) used in \(\hat{\pi}_T(w)\) project across
+high-multiplicity interior eigenspaces, reflecting the full weighted sum
+of \(m_n(j)\lambda_j^{2t}\). Tables \iffalse\fi\ref{tab:mult-n2} and
+\iffalse\fi\ref{tab:mult-n3} present the exact eigenvalue and
+multiplicity breakdowns for \(n=2\) (\(|\Omega_2| = 6\) states) and
+\(n=3\) (\(|\Omega_3| = 20\) states), illustrating how intermediate
+eigenvalues carry higher multiplicities than the top non-unit mode and
+how each row sums to the full balanced-word state space before scaling
+up to larger \(n\).
+
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{8pt}
+\small
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\captionof{table}{Spectrum for $n=2$ ($|\Omega_2|=6$).}
+\label{tab:mult-n2}
+\begin{tabular}{ccc}
+\toprule
+\textbf{$j$} & \textbf{Eigenvalue} & \textbf{Multiplicity} \\
+\midrule
+-- & $1$ & 1 \\
+2 & $1/2$ & 1 \\
+1 & $1/4$ & 2 \\
+0 & $0$ & 2 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\captionof{table}{Spectrum for $n=3$ ($|\Omega_3|=20$).}
+\label{tab:mult-n3}
+\begin{tabular}{ccc}
+\toprule
+\textbf{$j$} & \textbf{Eigenvalue} & \textbf{Multiplicity} \\
+\midrule
+-- & $1$ & 1 \\
+4 & $2/3$ & 1 \\
+3 & $1/2$ & 2 \\
+2 & $1/3$ & 4 \\
+1 & $1/6$ & 6 \\
+0 & $0$ & 6 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+\textbf{\$j\$} & \textbf{Eigenvalue} & \textbf{Multiplicity} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+-- & \$1\$ & 1 \\
+2 & \$1/2\$ & 1 \\
+1 & \$1/4\$ & 2 \\
+0 & \$0\$ & 2 \\
+\end{longtable}
+}
+
+\fi
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+\textbf{\$j\$} & \textbf{Eigenvalue} & \textbf{Multiplicity} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+-- & \$1\$ & 1 \\
+4 & \$2/3\$ & 1 \\
+3 & \$1/2\$ & 2 \\
+2 & \$1/3\$ & 4 \\
+1 & \$1/6\$ & 6 \\
+0 & \$0\$ & 6 \\
+\end{longtable}
+}
+
+\fi
+
+\subsubsection{Spectral Gap, Laplacian Equivalence, and Relaxation
+Time}\label{spectral-gap-laplacian-equivalence-and-relaxation-time}
+
+Let \(\lambda_{\mathrm{sub}} = \frac{2n-2}{2n} = 1-\frac{1}{n}\) denote
+the largest non-unit eigenvalue in magnitude. The spectral gap and
+relaxation time are
+
+\[
+\begin{aligned}
+\gamma_n &= 1 - |\lambda_{\mathrm{sub}}| = \frac{1}{n}, \\
+\tau_{\mathrm{rel}} &= (1 - |\lambda_{\mathrm{sub}}|)^{-1} = n,
+\end{aligned}
+\]
+
+so as \(n\) grows, \(\gamma_n \to 0\) and
+\(\tau_{\mathrm{rel}} \to \infty\) with \(n\gamma_n = 1\).
+
+This Markov-chain spectral gap connects directly to spectral graph
+theory through the normalized random-walk Laplacian
+\(L_{\mathrm{rw}} = I - P\)
+\citep{chung1997spectral, cheeger1970lower, fiedler1973algebraic}. For a
+random walk on a graph with adjacency matrix \(A\), degree matrix \(D\),
+and transition operator \(P = D^{-1}A\), the linear shift
+\(L_{\mathrm{rw}} = I - P\) maps every eigenvalue \(\lambda_i\) of \(P\)
+to an eigenvalue \(\mu_i = 1 - \lambda_i\) of \(L_{\mathrm{rw}}\) (with
+a lazy walk \(P_{\mathrm{lazy}} = \frac{1}{2}(I+P)\) eliminating
+negative near-bipartite eigenvalues when needed). Building on results
+for graph Laplacians, automorphism groups, circulant/Cayley structures,
+and Jacobian/covering invariants
+\citep{mednykh2015laplacians, mednykh2018circulant, mednykh2021cyclic, estelyi2022jacobian},
+Table \iffalse\fi\ref{tab:laplacian-bridge} summarizes this exact
+spectral correspondence across modes, highlighting how a small algebraic
+connectivity (Fiedler value) \(\mu_2 = 1 - |\lambda_2|\) in
+\(L_{\mathrm{rw}}\) indicates a tight graph bottleneck via Cheeger's
+inequality---mirroring how a tiny smallest Hessian eigenvalue
+\(\lambda_{\min}(\mathbf{H}_k)\) causes gradient descent to stall in
+narrow continuous valleys.
+
+While \(\gamma_n = 1/n\) (and \(\mu_2 = 1/n\)) sets the slowest
+asymptotic contraction rate, finite-time behavior also reflects
+multiplicities, eigenvector projections, and non-normality, motivating
+empirical diagnostics alongside exact spectral formulas. In particular,
+because \(P_n\) is non-normal in the standard Euclidean inner product,
+transient norms can experience short-horizon non-modal amplification
+before asymptotic geometric decay at rate \((1 - \gamma_n)^t\) takes
+over.
+
+\begin{theorem}[Sup-Norm Expectation Asymptotics and Spectral Relaxation]
+Consider the top-to-random Markov chain on unlabeled balanced binary words $\Omega_n$ of length $2n$, with $n \ge 2$, transition kernel $P_n(w,w') = k(w,w')/(2n)$, uniform stationary law $\pi_n(w) = \binom{2n}{n}^{-1}$, subdominant eigenvalue modulus $|\lambda_{\mathrm{sub}}| = 1 - \frac{1}{n}$, spectral gap $\gamma_n = 1 - |\lambda_{\mathrm{sub}}| = \frac{1}{n}$, and relaxation time $\tau_{\mathrm{rel}} = (1 - |\lambda_{\mathrm{sub}}|)^{-1} = n$. For any bounded observable $f : \Omega_n \to \mathbb{R}$ with $\|f\|_{\infty} = \max_{w \in \Omega_n} |f(w)| < \infty$ and stationary mean $\mu_{\pi_n}(f) = \sum_{w \in \Omega_n} \pi_n(w) f(w)$, the sup-norm worst-case expectation deviation from an initial distribution $\nu$ satisfies
+\[
+\begin{aligned}
+\sup_{\nu \in \Delta(\Omega_n)} \big|\mathbb{E}_{\nu}[f(X_t)] - \mu_{\pi_n}(f)\big|
+&\le C_n \|f\|_{\infty} \left(1 - \gamma_n\right)^t \\
+&= C_n \|f\|_{\infty} \left(1 - \frac{1}{n}\right)^t,
+\end{aligned}
+\]
+for a finite constant $C_n \ge 1$ determined by the state-space cardinality $|\Omega_n| = \binom{2n}{n}$, eigenmode multiplicities $m_n(j)$, and eigenbasis conditioning. Consequently, as $t \to \infty$ for fixed $n$, the supremum expectation error vanishes geometrically, and along the scaling limit $n \to \infty$,
+\[
+\lim_{n \to \infty} \gamma_n = 0, \qquad \lim_{n \to \infty} n\gamma_n = 1, \qquad \lim_{n \to \infty} \tau_{\mathrm{rel}} = \infty,
+\]
+with single-mode stationary autocorrelation $\rho_f(k) = (1 - \gamma_n)^k$ yielding integrated autocorrelation time $\tau_{\mathrm{int}}(f) = 1 + 2\sum_{k=1}^{\infty} \rho_f(k) = \frac{2 - \gamma_n}{\gamma_n} = 2n - 1$ on pure slow-mode projections.
+\end{theorem}
+
+Figure \iffalse\fi\ref{fig:spectral-gap} plots \(\gamma_n\) and
+\(\tau_{\mathrm{rel}}\) across \(n\), illustrating the inverse scaling
+of the spectral gap as \(\lambda_{\mathrm{sub}} \to 1\). Spanning this
+figure across both columns clearly separates the logarithmic contraction
+of \(\gamma_n = 1/n\) on the left axis from the linear growth of
+\(\tau_{\mathrm{rel}} = n\) on the right axis while marking the exact
+reference values for \(n \in \{2,3,4,5,6\}\).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/spectral_gap.pdf}
+\caption{Spectral gap $\gamma_n = 1 - |\lambda_{\mathrm{sub}}|$ and relaxation time $\tau_{\mathrm{rel}} = 1/\gamma_n$ of the top-to-random shuffle on balanced binary words as functions of the word half-length $n$.}
+\label{fig:spectral-gap}
+\end{figure*}
+
+\iffalse
+
+\begin{figure}
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/spectral_gap.png}
+
+}
+
+\caption{\textbf{Figure 2.} Spectral gap
+\(\gamma_n = 1 - |\lambda_{\mathrm{sub}}|\) and relaxation time
+\(\tau_{\mathrm{rel}} = 1/\gamma_n\) of the top-to-random shuffle on
+balanced binary words as functions of the word half-length \(n\).}
+
+\end{figure}%
+
+\fi
+
+\subsubsection{Exact Spectral
+Properties}\label{exact-spectral-properties}
+
+Table \iffalse\fi\ref{tab:spectral-words} lists exact cardinalities
+\(|\Omega_n| = \binom{2n}{n}\), subdominant eigenvalues
+\(\lambda_{\mathrm{sub}}\), spectral gaps \(\gamma_n\), and relaxation
+times \(\tau_{\mathrm{rel}}\) for \(n \in \{2,3,4,5,6\}\).
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{8pt}
+\caption{Exact spectral properties of top-to-random Markov chains on balanced binary words.}
+\label{tab:spectral-words}
+\begin{tabular}{ccccc}
+\toprule
+\textbf{$n$} & \textbf{$|\Omega_n|$} & \textbf{$\lambda_{\mathrm{sub}}$} & \textbf{Gap $\gamma_n$} & \textbf{$\tau_{\mathrm{rel}}$} \\
+\midrule
+2 & 6   & $1/2$ & $1/2$ & 2 \\
+3 & 20  & $2/3$ & $1/3$ & 3 \\
+4 & 70  & $3/4$ & $1/4$ & 4 \\
+5 & 252 & $4/5$ & $1/5$ & 5 \\
+6 & 924 & $5/6$ & $1/6$ & 6 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+\textbf{\$n\$} & \textbf{\$\textbar\textbackslash Omega\_n\textbar\$} &
+\textbf{\$\textbackslash lambda\_\{\textbackslash mathrm\{sub\}\}\$} &
+\textbf{Gap \$\textbackslash gamma\_n\$} &
+\textbf{\$\textbackslash tau\_\{\textbackslash mathrm\{rel\}\}\$} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2 & 6 & \$1/2\$ & \$1/2\$ & 2 \\
+3 & 20 & \$2/3\$ & \$1/3\$ & 3 \\
+4 & 70 & \$3/4\$ & \$1/4\$ & 4 \\
+5 & 252 & \$4/5\$ & \$1/5\$ & 5 \\
+6 & 924 & \$5/6\$ & \$1/6\$ & 6 \\
+\end{longtable}
+}
+
+\fi
+
+\subsubsection{Markov Dependence, Block Weighting, and Gradient
+Variance}\label{markov-dependence-block-weighting-and-gradient-variance}
+
+Along a trajectory \(X_1,X_2,\ldots,X_T\) from the balanced-word chain,
+the empirical mean of an observable \(f\) is
+\(\widehat{\mu}_T(f) = \frac{1}{T}\sum_{t=1}^{T}f(X_t)\), converging
+almost surely to \(\mathbb{E}_{\pi_n}[f(X)]\) under ergodicity. Because
+consecutive states along the shuffle share overlapping bit
+configurations, short-horizon averages carry positive serial correlation
+that decays at a rate governed by \(\gamma_n = 1/n\) and the
+observable's projection onto the non-unit eigenspaces.
+
+Partitioning a trajectory or dataset into \(K\) blocks
+\(\mathcal{T} = \bigcup_{b=1}^{K}\mathcal{T}_b\) with block mean
+\(\widehat{\mu}_b(f) = \frac{1}{|\mathcal{T}_b|} \sum_{t\in\mathcal{T}_b}f(X_t)\),
+we form the block-weighted / stratified Monte Carlo estimator
+
+\[
+\begin{aligned}
+\widehat{\mu}_{\mathrm{SMC}}(f) &= \sum_{b=1}^{K} \widehat{\pi}_b\widehat{\mu}_b(f), \\
+\widehat{\pi}_b &\ge 0, \qquad \sum_{b=1}^{K}\widehat{\pi}_b = 1,
+\end{aligned}
+\]
+
+using normalized/stratified weights \(\widehat{\pi}_b\) (or target
+weights \(\widetilde{\pi}_b\) and importance weights where needed) to
+guide stratified/block-weighted batches and scaled loss weights under
+class imbalance so \(\operatorname{Var}(\mathbf{g}_k)\) decreases
+without inflating batch size \(B\)
+\citep{politis1994stationary, kunsch1989jackknife}. When temporal blocks
+vary in length or rare-event density, reweighting block means can reduce
+mean-squared error relative to raw trajectory averages, provided any
+shift from uniform occupancy is accounted for when estimating target
+population expectations. In particular, when a block \(b\) contains
+sparse positive examples or sharp temporal shifts, setting
+\(\widehat{\pi}_b\) proportional to block importance or stratified
+coverage stabilizes gradient estimates across steps while preserving an
+interpretable convex combination across all \(K\) blocks.
+
+\subsubsection{Connection to Stochastic Gradient
+Estimation}\label{connection-to-stochastic-gradient-estimation}
+
+For a differentiable empirical risk
+\(\mathcal{L}(\theta) = \mathbb{E}_{(x,y)\sim\mathcal{P}}[\ell(\theta;x,y)]\),
+block gradient
+\(\widehat{\mathbf{g}}_b(\theta) = \frac{1}{|\mathcal{B}_b|} \sum_{i\in\mathcal{B}_b} \nabla_{\theta}\ell(\theta;x_i,y_i)\),
+and block-weighted gradient
+\(\widehat{\mathbf{g}}_{\mathrm{BW}}(\theta) = \sum_{b=1}^{K} \widehat{\pi}_b \widehat{\mathbf{g}}_b(\theta)\),
+covariance decomposes as
+
+\[
+\begin{aligned}
+\operatorname{Cov}\!\left(\widehat{\mathbf{g}}_{\mathrm{BW}}\right)
+&= \sum_{b=1}^{K} \widehat{\pi}_b^2 \operatorname{Cov}(\widehat{\mathbf{g}}_b) \\
+&\quad + 2\sum_{b<c} \widehat{\pi}_b\widehat{\pi}_c \operatorname{Cov}\!\left(\widehat{\mathbf{g}}_b, \widehat{\mathbf{g}}_c\right).
+\end{aligned}
+\]
+
+This decomposition highlights two distinct levers for variance control:
+the diagonal term
+\(\sum_{b=1}^K \widehat{\pi}_b^2 \operatorname{Cov}(\widehat{\mathbf{g}}_b)\)
+penalizes concentration of weight onto high-variance blocks, whereas the
+cross-covariance term
+\(2\sum_{b<c} \widehat{\pi}_b\widehat{\pi}_c \operatorname{Cov}(\widehat{\mathbf{g}}_b, \widehat{\mathbf{g}}_c)\)
+captures co-movement between adjacent or Markov-linked temporal blocks.
+
+For a stationary scalar observable with autocovariance
+\(C_f(k) = \operatorname{Cov}_{\pi_n}\!\big(f(X_0),f(X_k)\big)\),
+finite-horizon variance is
+
+\[
+\begin{aligned}
+\operatorname{Var}(\widehat{\mu}_T(f))
+&= \frac{1}{T}\bigg[C_f(0) \\
+&\quad + 2\sum_{k=1}^{T-1}\left(1-\frac{k}{T}\right)C_f(k)\bigg],
+\end{aligned}
+\]
+
+with asymptotic variance
+\(\sigma_{\mathrm{asym}}^2(f) = C_f(0) + 2\sum_{k=1}^{\infty}C_f(k)\),
+showing how dependence changes variance even at fixed batch size.
+
+\subsubsection{Implications for Adaptive
+Optimization}\label{implications-for-adaptive-optimization}
+
+In momentum and adaptive methods,
+
+\[
+\begin{aligned}
+\mathbf{m}_k &= \beta_1\mathbf{m}_{k-1} + (1-\beta_1)\mathbf{g}_k, \\
+\mathbf{v}_k &= \beta_2\mathbf{v}_{k-1} + (1-\beta_2)\mathbf{g}_k^{\,2}, \\
+\theta_{k+1} &= \theta_k - \eta \frac{\widehat{\mathbf{m}}_k}{\sqrt{\widehat{\mathbf{v}}_k}+\epsilon},
+\end{aligned}
+\]
+
+correlated gradients alter the persistence and variance of running
+buffers
+\citep{polyak1964some, nesterov1983method, duchi2011adagrad, kingma2015adam, loshchilov2019decoupled}.
+Contrasting \(\tau_{\mathrm{rel}} = (1 - |\lambda_2|)^{-1}\) against
+Hessian conditioning
+\(\kappa(\mathbf{H}_k) = \lambda_{\max}/\lambda_{\min}\) guides whether
+\texttt{SGD}, Momentum, \texttt{RMSProp}, \texttt{Adam}, \texttt{AdamW},
+or \(\ell_2\) regularization (\(\lambda\)) is preferred across four
+regimes:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{Fast-relaxation regime:} Smaller \(n\), larger
+  \(\gamma_n = 1/n\), shorter persistence, and faster decay of
+  non-stationary modes.
+\item
+  \textbf{Slow-relaxation regime:} Larger \(n\), smaller
+  \(\gamma_n = 1/n\), longer persistence, and higher gradient
+  autocorrelation.
+\item
+  \textbf{Ill-conditioned optimization regime:} Large
+  \(\kappa(\mathbf{H}_k)\) amplifying gradient noise and step
+  sensitivity.
+\item
+  \textbf{Numerically sensitive regime:} Discrepancies across
+  \texttt{fp64}, \texttt{fp32}, and simulated \texttt{bf16} updates and
+  moment buffers (where drift in \(1 - |\lambda_2|\) and
+  \(\widehat{\mu}_{\mathrm{SMC}}\) flags early underflow for
+  \texttt{fp32} master weights and loss scaling)
+  \citep{higham2002accuracy, micikevicius2018mixed}.
+\end{enumerate}
+
+\section{Methodology}\label{methodology}
+
+\subsection{Overview of the Computational
+Framework}\label{overview-of-the-computational-framework}
+
+We implement the framework in two mirrored packages---\texttt{scalespec}
+in Python and \texttt{scalespecR} in R---provisioned and executed via
+\texttt{bootstrap.sh}, \texttt{./run\_pipeline.sh},
+\texttt{validate\_cross\_lang.py}, and \texttt{inject\_results.py}
+(Table \iffalse\fi\ref{tab:opt-prec} and Figure
+\iffalse\fi\ref{fig:scaling-regime}). By pairing a high-level Python
+workflow with an independent R counterpart sharing identical
+mathematical definitions, configurations, and output schemas, we can
+cross-check numerical routines and statistical summaries while isolating
+implementation bugs or platform-specific differences.
+
+The codebase separates four core workflows:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{Markov-chain construction and spectral analysis:} Enumerating
+  \(\binom{2n}{n}\) balanced words, assembling \(P_n\), checking
+  eigenvalues, multiplicities, \(\gamma_n\), \(\tau_{\mathrm{rel}}\),
+  and empirical stationarity (\(\hat{\pi}_T\) vs.~\(1/\binom{2n}{n}\)).
+\item
+  \textbf{Stochastic sampling and block-weighted estimation:} Simulating
+  \texttt{f\_first} and \texttt{f\_half}, comparing \texttt{uniform},
+  \texttt{markov} (using \texttt{f\_half} to select blocks), and
+  \texttt{block} sampling, and computing \(\tau_{\mathrm{int}}\),
+  \(\mathrm{ESS}\), and block-weighted means
+  (\(\widehat{\mu}_{\mathrm{SMC}}\)).
+\item
+  \textbf{Optimization and curvature analysis:} Running \texttt{SGD},
+  Momentum, \texttt{RMSProp}, \texttt{Adam}, \texttt{AdamW}, and Newton
+  methods across block-structured data and Hessian conditionings.
+\item
+  \textbf{Numerical and statistical evaluation:} Benchmarking
+  \texttt{fp64}, \texttt{fp32}, and simulated \texttt{bf16}
+  (\texttt{to\_bf16\_sim}), paired bootstrap confidence intervals
+  (normal, percentile, \(.632/.632+\), test-set)
+  \citep{efron1979bootstrap, efron1997improvements}, and cross-language
+  checks.
+\end{enumerate}
+
+This modular separation lets us test how sampling dependence interacts
+with optimization without conflating synthetic benchmarks with domain
+datasets.
+
+Both packages share matching configurations (\texttt{config.yaml}) and
+schemas, with Python driving full diagnostics, bootstrap inference, and
+figure generation while R provides independent validation and parity
+checks.
+
+The pipeline flow is
+
+\[
+\boxed{
+\begin{aligned}
+&\text{Markov Chain} \to \text{Spectral Diagnostics} \\
+&\quad \to \text{Stochastic Sampling} \to \text{Gradient Estimation} \\
+&\quad \to \text{Optimization} \to \text{Evaluation}
+\end{aligned}
+}
+\]
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\caption{Optimization, precision, and Markov-chain diagnostic summary.}
+\label{tab:opt-prec}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Method / Mode} & \textbf{Precision} & \textbf{Val BCE} & \textbf{$\hat{\mu}_{\mathrm{MC}}$} & \textbf{Paired Contrast} \\
+\midrule
+Newton ($\mathbf{H}_k$ solve) & \texttt{fp64} & Converges fast & Baseline & Reference solver \\
+\texttt{SGD} ($\eta=10^{-2}$) & \texttt{fp64} & $0.680$ (R sim) & $0.0395$ & Baseline 1st-order \\
+\texttt{AdamW} ($\eta=10^{-3}$) & \texttt{fp64} & Seed-averaged & $0.0395$ & $\Delta_s = M_{A,s}-M_{B,s}$ \\
+\texttt{AdamW} ($\eta=10^{-3}$) & \texttt{bf16} & Drift-checked & Quantized & Bootstrap 95\% CI \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+\textbf{Method / Mode} & \textbf{Precision} & \textbf{Val BCE} &
+\textbf{\$\textbackslash hat\{\textbackslash mu\}\_\{\textbackslash mathrm\{MC\}\}\$}
+& \textbf{Paired Contrast} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Newton (\$\textbackslash mathbf\{H\}\_k\$ solve) & \texttt{fp64} &
+Converges fast & Baseline & Reference solver \\
+\texttt{SGD} (\$\textbackslash eta=10\^{}\{-2\}\$) & \texttt{fp64} &
+\$0.680\$ (R sim) & \$0.0395\$ & Baseline 1st-order \\
+\texttt{AdamW} (\$\textbackslash eta=10\^{}\{-3\}\$) & \texttt{fp64} &
+Seed-averaged & \$0.0395\$ & \$\textbackslash Delta\_s =
+M\_\{A,s\}-M\_\{B,s\}\$ \\
+\texttt{AdamW} (\$\textbackslash eta=10\^{}\{-3\}\$) & \texttt{bf16} &
+Drift-checked & Quantized & Bootstrap 95\% CI \\
+\end{longtable}
+}
+
+\fi
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/scaling_regime.pdf}
+\caption{Empirical scaling diagnostics: (a) log-scale relative drift $\epsilon_s$ across shuffle steps showing plateau clustering for block-structured $\Omega_n$ words vs. unstructured draws, and (b) dual-axis predictive performance (left) and gradient variance (right) across condition number $\kappa(\mathbf{H}_k)$ with critical \texttt{bf16} threshold $\kappa_c$.}
+\label{fig:scaling-regime}
+\end{figure*}
+
+\iffalse
+
+\begin{figure}
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/scaling_regime.png}
+
+}
+
+\caption{\textbf{Figure 3.} Empirical scaling diagnostics: (a) log-scale
+relative drift \(\epsilon_s\) across shuffle steps showing plateau
+clustering for block-structured \(\Omega_n\) words vs.~unstructured
+draws, and (b) dual-axis predictive performance (left) and gradient
+variance (right) across condition number \(\kappa(\mathbf{H}_k)\) with
+critical bf16 threshold \(\kappa_c\).}
+
+\end{figure}%
+
+\fi
+
+\subsection{Markov-Chain Construction and
+Simulation}\label{markov-chain-construction-and-simulation}
+
+For balanced binary words on \(\Omega_n\),
+\texttt{enumerate\_balanced\_words} enumerates all \(\binom{2n}{n}\)
+vectors \(x=(x_1,\ldots,x_{2n}) \in \{0,1\}^{2n}\) with
+\(\sum_{i=1}^{2n}x_i=n\).
+
+\texttt{build\_transition\_matrix} removes the leading bit and inserts
+it uniformly across all \(2n\) slots, accumulating \(1/(2n)\) per slot
+so repeated outcomes sum to \(k/(2n)\):
+
+\[
+P_n(x,y) = \frac{1}{2n} \sum_{r=1}^{2n} \mathbf{1}\{T(x,r)=y\}.
+\]
+
+Unit tests and diagnostics check row stochasticity
+\(\sum_{y\in\Omega_n}P_n(x,y)=1\) and stationary invariance
+\(\pi_n^\top P_n=\pi_n^\top\) under \(\pi_n(w) = 1/\binom{2n}{n}\).
+
+Exact matrix assembly is used for small \(n\), while
+\texttt{simulate\_top\_to\_random} generates trajectories
+\(X_0,X_1,\ldots,X_T\) from a uniformly shuffled initial state
+\texttt{{[}0{]}*n\ +\ {[}1{]}*n} and records observables such as
+first-\texttt{1} index \(f_{\mathrm{first}}\) and top-half \texttt{1}
+count \(f_{\mathrm{half}}\) for larger \(n\) or longer runs. Here
+\(f_{\mathrm{first}}\) tracks how rapidly a \texttt{1} bit surfaces near
+the front of the word, whereas
+\(f_{\mathrm{half}} = \sum_{i=1}^{n} w_i\) measures aggregate balance in
+the leading half of the string and naturally maps onto block occupancy
+when selecting temporal strata.
+
+\subsection{Exact and Empirical Spectral
+Diagnostics}\label{exact-and-empirical-spectral-diagnostics}
+
+For small \(n\), \texttt{spectral\_diagnostics} computes numerical
+eigenvalues \(\lambda_1,\lambda_2,\ldots,\lambda_{|\Omega_n|}\) of
+\(P_n\) and reports:
+
+\begin{itemize}
+\item
+  Subdominant magnitude
+  \(\lambda_{\mathrm{sub}} = \max_{j \ge 2} |\lambda_j|\) and
+  theoretical multiplicity structure.
+\item
+  Spectral gap \(\gamma_n = 1 - \lambda_{\mathrm{sub}}\) and relaxation
+  time \(\tau_{\mathrm{rel}} = 1/\gamma_n\).
+\item
+  Eigenvector residuals and spectrum discrepancy against
+  \texttt{theoretical\_spectrum}.
+\item
+  Empirical stationarity checks (\texttt{empirical\_stationary\_check})
+  comparing \(\hat{\pi}_T(w)\) against \(1/\binom{2n}{n}\) via total
+  variation distance, max absolute error, and \(\chi^2\).
+\end{itemize}
+
+For eigenpair \((\widehat{\lambda}_j,\widehat{v}_j)\), the residual is
+
+\[
+r_j = \frac{\|P_n\widehat{v}_j - \widehat{\lambda}_j\widehat{v}_j\|_2}{\|\widehat{v}_j\|_2},
+\]
+
+helping verify solver accuracy across state-space sizes. Because
+top-to-random shuffles are triangularizable rather than symmetric, small
+residual errors \(r_j\) and eigenvalue discrepancies
+\(\epsilon_{\mathrm{spec}}\) confirm that dense eigensolvers have not
+suffered ill-conditioned eigenbasis distortion on larger test matrices.
+
+\subsection{Block-Weighted Stochastic
+Estimation}\label{block-weighted-stochastic-estimation}
+
+Given a trajectory \(X_0,X_1,\ldots,X_T\) partitioned into \(K\) blocks
+\(\mathcal{B}_1,\mathcal{B}_2,\ldots,\mathcal{B}_K\),
+\texttt{block\_weighted\_estimator} computes block averages
+
+\[
+\widehat{\mu}_b = \frac{1}{|\mathcal{B}_b|} \sum_{t\in\mathcal{B}_b}f(X_t)
+\]
+
+and aggregates them via
+
+\[
+\begin{aligned}
+\widehat{\mu}_{\mathrm{SMC}} &= \sum_{b=1}^{K}\widehat{\pi}_b\widehat{\mu}_b, \\
+\widehat{\pi}_b &\ge 0, \qquad \sum_{b=1}^{K}\widehat{\pi}_b = 1,
+\end{aligned}
+\]
+
+defaulting to empirical block proportions
+\(\widehat{\pi}_b = |\mathcal{B}_b|/T\) or custom weights
+\citep{politis1994stationary, kunsch1989jackknife}.
+
+When weights target rare labels or temporal strata rather than uniform
+occupancy, we distinguish enriched sampling from unbiased population
+estimation and apply importance weights when needed. For instance, if
+block weights upweight blocks with elevated positive event rates to
+improve minority-class gradient signal, reporting both raw and
+importance-corrected estimates makes clear whether a lower variance
+reflects genuine variance reduction or a shift in target weighting.
+
+On temporally blocked data, the same weighted form applies:
+
+\[
+\widehat{\mu}_{\mathrm{temporal}} = \sum_{b=1}^{K} \widehat{\pi}_b \widehat{\mu}_b.
+\]
+
+\subsection{Autocorrelation and Effective Sample
+Size}\label{autocorrelation-and-effective-sample-size}
+
+Because Markov trajectories exhibit serial dependence,
+\texttt{empirical\_acf}, \texttt{integrated\_autocorr\_time}, and
+\texttt{effective\_sample\_size} quantify dependence for a stationary
+observable \(f(X_t)\) via lag-\(k\) autocorrelation
+
+\[
+\rho(k) = \frac{\operatorname{Cov}(f(X_0),f(X_k))}{\operatorname{Var}(f(X_0))},
+\]
+
+integrated autocorrelation time
+\(\tau_{\mathrm{int}} = 1 + 2\sum_{k=1}^{\infty}\rho(k)\), and effective
+sample size \(N_{\mathrm{eff}} = \frac{T}{\tau_{\mathrm{int}}}\)
+\citep{levin2017markov, diaconis1996logarithmic}. In practice,
+truncating the autocorrelation sum at a lag window \(R\) or stopping
+when noisy sample autocorrelations cross zero prevents tail noise from
+dominating \(\widehat{\tau}_{\mathrm{int}}\) in finite runs, while
+comparing \(\widehat{\tau}_{\mathrm{int}}\) across observables shows
+that observables orthogonal to the slowest eigenmode decorrelate faster
+than \(\tau_{\mathrm{rel}} = n\) suggests.
+
+When a process has non-stationary spectral radius bounded by
+\(\rho_* < 1\) under suitable spectral conditions, correlations decay
+geometrically, whereas finite runs show observable-specific fluctuations
+around theoretical predictions.
+
+We track both theoretical and empirical dependence quantities:
+
+\begin{itemize}
+\item
+  Theoretical spectral gap \(\gamma_n = 1/n\).
+\item
+  Theoretical relaxation time \(\tau_{\mathrm{rel}} = n\).
+\item
+  Empirical ACF across lags.
+\item
+  Empirical integrated autocorrelation time
+  \(\widehat{\tau}_{\mathrm{int}}\).
+\item
+  Effective sample size \(\widehat{\mathrm{ESS}}\).
+\item
+  Empirical stationary distribution error (\(\hat{\pi}_T\)
+  vs.~\(1/\binom{2n}{n}\)).
+\end{itemize}
+
+Comparing these metrics across \(n\) and horizon \(T\) links spectral
+theory to finite-sample efficiency.
+
+Figure \iffalse\fi\ref{fig:autocorrelation} illustrates autocorrelation
+decay and effective sample size across regimes. Spanning both columns
+provides clear visual separation between slow- and fast-mixing
+autocorrelation curves and shows how effective sample size diverges
+below the nominal i.i.d. line as trajectory length grows.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/autocorrelation.pdf}
+\caption{Lag-$k$ autocorrelation $\rho(k)$ of shuffled-chain observables and the corresponding effective sample sizes, contrasting slow- and fast-mixing spectral regimes.}
+\label{fig:autocorrelation}
+\end{figure*}
+
+\iffalse
+
+\begin{figure}
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/autocorrelation.png}
+
+}
+
+\caption{\textbf{Figure 4.} Lag-\(k\) autocorrelation \(\rho(k)\) of
+shuffled-chain observables and the corresponding effective sample sizes,
+contrasting slow- and fast-mixing spectral regimes.}
+
+\end{figure}%
+
+\fi
+
+\subsection{Markovian Sampling and Gradient
+Variance}\label{markovian-sampling-and-gradient-variance}
+
+For the regularized risk
+\(\mathcal{L}_{\lambda}(\theta) = \frac{1}{N} \sum_{i=1}^{N}\ell_i(\theta) + \frac{\lambda}{2}\|\theta\|_2^2\)
+with full gradient \(\nabla\mathcal{L}_{\lambda}(\theta)\) and minibatch
+gradient
+\(\mathbf{g}_k = \frac{1}{B} \sum_{i\in\mathcal{B}_k} \nabla\ell_i(\theta_k) + \lambda\theta_k\),
+\texttt{sample\_minibatch} supports \texttt{uniform}
+(without-replacement index draws), \texttt{markov} (using
+\texttt{f\_half} from \texttt{simulate\_top\_to\_random} to index
+temporal blocks), and \texttt{block} (choosing a contiguous temporal
+block at random) \citep{robbins1951stochastic, bottou2018optimization}.
+Mapping \texttt{f\_half} onto block indices creates an explicit bridge
+between the balanced-word Markov chain and multi-block dataset sampling:
+transitions in \texttt{f\_half} govern how rapidly minibatch draws hop
+across temporal regimes without requiring full random access at every
+step.
+
+Understanding why all three samplers are compared clarifies their
+distinct statistical and operational trade-offs (Table
+\iffalse\fi\ref{tab:sampler-tradeoffs}):
+
+\begin{itemize}
+\item
+  \textbf{Why Uniform i.i.d. Typically Beats Markov Sampling:}
+  Independent uniform draws have zero lag-\(k\) autocorrelation
+  (\(\tau_{\mathrm{int}} = 1\)), yielding the lowest per-step gradient
+  variance and highest effective sample size
+  (\(\mathrm{ESS} \approx T\)). Under Markov sampling with spectral gap
+  \(\gamma_n = 1/n\), asymptotic gradient variance scales as
+  \(\sigma^2_{\mathrm{Markov}} \approx \sigma^2_{\mathrm{iid}} \cdot \tau_{\mathrm{int}}\)
+  with \(\tau_{\mathrm{int}} = \mathcal{O}(n)\), so smaller spectral
+  gaps inflate gradient noise rather than shrinking it.
+\item
+  \textbf{Why Markov Sampling Beats Contiguous Block Sampling:} Pure
+  contiguous block sampling (\texttt{strategy="block"}) draws
+  minibatches from a single temporal window at a time, inducing severe
+  local gradient drift across non-stationary blocks, whereas a
+  top-to-random Markov schedule revisits all blocks at a known rate
+  governed by \(\gamma_n = 1/n\).
+\item
+  \textbf{When Markov Sampling Can Outperform Uniform Sampling:} In
+  short finite epochs (via random-reshuffling coverage without duplicate
+  draws) or under streaming/I/O constraints where uniform random access
+  is prohibitive, Markov transitions trade locality against a provable
+  mixing bound.
+\end{itemize}
+
+For stationary scalar gradient contributions \(G_t\),
+
+\[
+\begin{aligned}
+\operatorname{Var}(\overline{G}_B)
+&= \frac{1}{B^2}\bigg[B\operatorname{Var}(G_0) \\
+&\quad + 2\sum_{k=1}^{B-1} (B-k)\operatorname{Cov}(G_0,G_k)\bigg] \\
+&\approx \frac{\sigma_G^2}{B}\tau_{\mathrm{int}},
+\end{aligned}
+\]
+
+where \(\sigma_G^2 = \operatorname{Var}(G_0)\), showing that slower
+mixing inflates estimator variance even at fixed batch size \(B\).
+
+For vector gradients,
+
+\[
+\begin{aligned}
+\operatorname{Cov}(\overline{\mathbf{g}}_B)
+&= \frac{1}{B^2} \sum_{i=1}^{B} \sum_{j=1}^{B} \operatorname{Cov}(\mathbf{g}_i,\mathbf{g}_j), \\
+V_g &= \operatorname{tr}\!\left(\operatorname{Cov}(\overline{\mathbf{g}}_B)\right),
+\end{aligned}
+\]
+
+allowing direct comparison across \texttt{uniform}, \texttt{markov}, and
+\texttt{block} sampling, batch sizes, models, and precisions.
+
+Because the balanced-word chain is an idealized reference rather than
+the generative law of every dataset, we measure empirical gradient
+statistics directly rather than assuming a mechanical transfer from
+\(\gamma_n\) to arbitrary data samplers. In practical training loops,
+inspecting how \texttt{markov} and \texttt{block} samplers alter \(V_g\)
+and directional drift helps determine whether learning rates should be
+tempered or whether block weights should be rebalanced across epochs.
+
+\subsection{Spectral Regimes and Optimization
+Dynamics}\label{spectral-regimes-and-optimization-dynamics}
+
+We organize our analysis of sampling dependence and optimization across
+three mixing regimes.
+
+\subsubsection{Slow spectral regime}\label{slow-spectral-regime}
+
+Small \(\gamma_n = 1/n\) and large \(\tau_{\mathrm{rel}} = n\) yield
+longer-lived autocorrelation and intermediate-to-elevated gradient
+variance under \texttt{markov} sampling compared with \texttt{uniform}
+sampling, producing:
+
+\begin{itemize}
+\item
+  Inflated gradient variance (\(\propto \tau_{\mathrm{int}}\)) relative
+  to i.i.d. draws.
+\item
+  Stronger sensitivity to step ordering and block transitions.
+\item
+  More persistent directional fluctuations across steps.
+\item
+  Wider dispersion across random seeds.
+\item
+  Slower stabilization of momentum and second-moment buffers.
+\end{itemize}
+
+When a training stream operates in a slow-relaxation regime, successive
+minibatches remain aligned over longer windows, meaning an unadjusted
+learning rate or high momentum factor can carry a biased block gradient
+across multiple updates before cross-regime cancellation occurs.
+
+\subsubsection{Intermediate spectral
+regime}\label{intermediate-spectral-regime}
+
+Moderate \(n\) produces intermediate autocorrelation decay between rapid
+mixing and sticky block regimes, making it informative for contrasting
+\texttt{uniform}, \texttt{markov}, and \texttt{block} sampling and
+block-weighted estimators across optimizers.
+
+\subsubsection{Fast spectral regime}\label{fast-spectral-regime}
+
+Larger \(\gamma_n = 1/n\) (smaller \(n\)) yields faster decay of
+non-stationary modes and smaller \(\tau_{\mathrm{int}}\), reducing
+dependence-induced variance inflation toward the uniform baseline,
+though conditioning, step size, batch composition, and precision still
+govern overall convergence.
+
+\subsection{Connecting Spectral Diagnostics to Momentum and Adaptive
+Optimization}\label{connecting-spectral-diagnostics-to-momentum-and-adaptive-optimization}
+
+With recursions
+
+\[
+\begin{aligned}
+\mathbf{m}_k &= \beta_1\mathbf{m}_{k-1} + (1-\beta_1)\mathbf{g}_k, \\
+\mathbf{v}_k &= \beta_2\mathbf{v}_{k-1} + (1-\beta_2)\mathbf{g}_k^{\,2}, \\
+\theta_{k+1} &= \theta_k - \eta \frac{\widehat{\mathbf{m}}_k}{\sqrt{\widehat{\mathbf{v}}_k}+\epsilon},
+\end{aligned}
+\]
+
+serial dependence in \(\mathbf{g}_k\) and \(\mathbf{g}_k^{\,2}\) carries
+into \(\mathbf{m}_k\) and \(\mathbf{v}_k\), altering buffer variance and
+update smoothness relative to independent sampling
+\citep{polyak1964some, nesterov1983method, duchi2011adagrad, kingma2015adam, loshchilov2019decoupled}.
+When \(\mathbf{g}_k\) remains positively autocorrelated over several
+steps, \(\mathbf{m}_k\) accumulates aligned increments more strongly
+than under i.i.d. noise, while \(\mathbf{v}_k\) tracks squared-gradient
+persistence and can slow down scale adaptation when regime shifts occur.
+Conversely, if a block transition reverses gradient signs abruptly, a
+large \(\beta_2\) in \(\mathbf{v}_k\) may retain stale squared-gradient
+magnitudes from the previous regime and damp coordinate step sizes until
+enough new steps accumulate.
+
+We monitor six diagnostics across optimizers and sampling regimes:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Gradient autocorrelation across lags.
+\item
+  Momentum-buffer variability.
+\item
+  Second-moment-buffer variability.
+\item
+  Gradient norm trajectories.
+\item
+  Parameter-update norm trajectories.
+\item
+  Loss and validation-metric stability.
+\end{enumerate}
+
+Tracking these quantities links sampling persistence to optimizer
+dynamics.
+
+\subsection{Curvature-Aware
+Optimization}\label{curvature-aware-optimization}
+
+For local curvature
+\(\mathbf{H}_k = \nabla^2\mathcal{L}_{\lambda}(\theta_k)\), the Newton
+step solves
+\(\mathbf{H}_k\Delta\theta_k = -\nabla\mathcal{L}_{\lambda}(\theta_k)\)
+and updates \(\theta_{k+1} = \theta_k + \alpha_k\Delta\theta_k\), with
+condition number
+\(\kappa(\mathbf{H}_k) = \frac{\lambda_{\max}(\mathbf{H}_k)}{\lambda_{\min}(\mathbf{H}_k)}\)
+when positive definite. Rescaling the descent direction by
+\(\mathbf{H}_k^{-1}\) preconditions narrow valleys where
+\(\lambda_{\max}(\mathbf{H}_k) \gg \lambda_{\min}(\mathbf{H}_k)\),
+allowing large steps along shallow curvature directions while damping
+overly aggressive steps along steep ones.
+
+Rather than inverting \(\mathbf{H}_k\) explicitly, we solve linear
+systems and apply damping
+\(\mathbf{H}_{k,\delta} = \mathbf{H}_k + \delta\mathbf{I}\)
+(\(\delta \ge 0\)) when needed, separating curvature ill-conditioning
+from sampling dependence. Adding \(\delta\mathbf{I}\) shifts all
+curvature eigenvalues by \(+\delta\), bounding
+\(\kappa(\mathbf{H}_{k,\delta}) \le (\lambda_{\max}(\mathbf{H}_k) + \delta)/(\lambda_{\min}(\mathbf{H}_k) + \delta)\)
+and preventing near-singular or non-convex Hessian steps early in
+training or under reduced precision.
+
+\subsection{Optimization Algorithms and Benchmark
+Design}\label{optimization-algorithms-and-benchmark-design}
+
+Our benchmark suite (\texttt{run\_optimizer}) evaluates eight
+optimization configurations:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Gradient descent.
+\item
+  Stochastic gradient descent (\texttt{SGD}).
+\item
+  Momentum-based gradient descent.
+\item
+  Root Mean Square Propagation (\texttt{RMSProp}).
+\item
+  Adaptive Moment Estimation (\texttt{Adam}).
+\item
+  Decoupled weight-decay adaptive optimization (\texttt{AdamW}).
+\item
+  Newton optimization.
+\item
+  Damped Newton optimization.
+\end{enumerate}
+
+Together they contrast deterministic, noisy first-order, momentum,
+adaptive, and second-order updates. Table
+\iffalse\fi\ref{tab:optimizer-comparison} summarizes each benchmarked
+optimizer by its gradient history buffer, curvature mechanism, and
+primary diagnostic so these design trade-offs are easy to scan side by
+side.
+
+\subsubsection{Gradient Descent}\label{gradient-descent}
+
+Gradient descent uses
+\(\theta_{k+1} = \theta_k - \eta\nabla\mathcal{L}_{\lambda}(\theta_k)\)
+as a full-batch baseline. Because it evaluates the exact training
+gradient at every iteration, it isolates deterministic curvature and
+step-size dynamics without minibatch sampling variance.
+
+\subsubsection{Stochastic Gradient
+Descent}\label{stochastic-gradient-descent}
+
+\texttt{SGD} uses \(\theta_{k+1} = \theta_k - \eta\mathbf{g}_k\),
+testing sensitivity to batch size, \texttt{uniform} vs.~\texttt{markov}
+vs.~\texttt{block} sampling, and dependence. Comparing \texttt{SGD}
+across samplers directly shows how serial correlation and block shifts
+perturb parameter trajectories at fixed step size \(\eta\).
+
+\subsubsection{Momentum}\label{momentum}
+
+Momentum updates
+\(\mathbf{m}_k = \beta\mathbf{m}_{k-1} + (1-\beta)\mathbf{g}_k\) and
+\(\theta_{k+1} = \theta_k - \eta\mathbf{m}_k\)
+\citep{polyak1964some, nesterov1983method}. By accumulating an
+exponentially weighted average of past gradients, momentum accelerates
+progress along consistent directions while risking overshoot or
+oscillation in ill-conditioned valleys if \(\eta\) or \(\beta\) is set
+too high.
+
+\subsubsection{RMSProp}\label{rmsprop}
+
+\texttt{RMSProp} updates
+\(\mathbf{v}_k = \beta\mathbf{v}_{k-1} + (1-\beta)\mathbf{g}_k^{\,2}\)
+and
+\(\theta_{k+1} = \theta_k - \eta \frac{\mathbf{g}_k}{\sqrt{\mathbf{v}_k}+\epsilon}\)
+\citep{duchi2011adagrad}. Normalizing each coordinate by an exponential
+moving average of squared gradients adapts effective per-coordinate step
+sizes when feature scales or gradient magnitudes differ across
+dimensions.
+
+\subsubsection{Adam}\label{adam}
+
+\texttt{Adam} updates
+\(\mathbf{m}_k = \beta_1\mathbf{m}_{k-1} + (1-\beta_1)\mathbf{g}_k\) and
+\(\mathbf{v}_k = \beta_2\mathbf{v}_{k-1} + (1-\beta_2)\mathbf{g}_k^{\,2}\),
+forms \(\widehat{\mathbf{m}}_k = \frac{\mathbf{m}_k}{1-\beta_1^k}\) and
+\(\widehat{\mathbf{v}}_k = \frac{\mathbf{v}_k}{1-\beta_2^k}\), and
+updates
+\(\theta_{k+1} = \theta_k - \eta \frac{\widehat{\mathbf{m}}_k}{\sqrt{\widehat{\mathbf{v}}_k}+\epsilon}\)
+\citep{kingma2015adam}. Bias correction prevents overly small early
+steps during initial iterations when \(\mathbf{m}_0 = \mathbf{0}\) and
+\(\mathbf{v}_0 = \mathbf{0}\).
+
+\subsubsection{AdamW}\label{adamw}
+
+\texttt{AdamW} decouples weight decay via
+\(\theta_{k+1} = (1-\eta\lambda)\theta_k - \eta \frac{\widehat{\mathbf{m}}_k}{\sqrt{\widehat{\mathbf{v}}_k}+\epsilon}\),
+probing regularization under gradient noise and precision shifts
+\citep{loshchilov2019decoupled}. Decoupling weight decay from adaptive
+denominator scaling ensures shrinkage acts uniformly on parameters
+rather than shrinking coordinates with large squared gradients more
+weakly.
+
+\subsubsection{Newton and Damped Newton
+Methods}\label{newton-and-damped-newton-methods}
+
+Newton updates
+\(\theta_{k+1} = \theta_k - \alpha_k \mathbf{H}_k^{-1} \nabla\mathcal{L}_{\lambda}(\theta_k)\)
+via
+\(\mathbf{H}_k\Delta\theta_k = -\nabla\mathcal{L}_{\lambda}(\theta_k)\),
+and damped Newton uses
+\((\mathbf{H}_k+\delta\mathbf{I}) \Delta\theta_k = -\nabla\mathcal{L}_{\lambda}(\theta_k)\)
+for ill-conditioned curvature. When \(\mathbf{H}_k\) is well-conditioned
+and positive definite, Newton steps converge rapidly in few iterations,
+whereas damping \(\delta\mathbf{I}\) stabilizes updates when curvature
+is nearly singular or noisy.
+
+\subsection{Numerical Precision and
+Stability}\label{numerical-precision-and-stability}
+
+We evaluate three precision modes---\texttt{fp64}, \texttt{fp32}, and
+\texttt{bf16} (via \texttt{to\_bf16\_sim} when hardware-native
+\texttt{bf16} is unavailable)---tracking hardware support/fallbacks,
+\texttt{fp32} master weights and loss scaling against early underflow in
+\(1 - |\lambda_2|\) and \(\widehat{\mu}_{\mathrm{SMC}}\), samples/sec,
+weight decay, and parameter drift against \texttt{fp64}
+\citep{higham2002accuracy, micikevicius2018mixed}:
+
+\[
+\begin{aligned}
+\epsilon_{\mathrm{rel}} &= \frac{\|\theta^{(q)}-\theta^{(64)}\|_2}{\|\theta^{(64)}\|_2+\epsilon}, \\
+\epsilon_g &= \frac{\|\mathbf{g}^{(q)}-\mathbf{g}^{(64)}\|_2}{\|\mathbf{g}^{(64)}\|_2+\epsilon}.
+\end{aligned}
+\]
+
+Because \texttt{bf16} preserves an \(8\)-bit exponent range similar to
+\texttt{fp32} but truncates the significand to \(7\) explicit mantissa
+bits, it resists exponent overflow better than \texttt{fp16} while
+incurring coarser rounding granularity on small increments, small
+weight-decay updates, and running-mean accumulations.
+
+For curvature steps, we also monitor:
+
+\begin{itemize}
+\item
+  Hessian condition estimates.
+\item
+  Linear-system residuals.
+\item
+  Parameter-update discrepancies.
+\item
+  Objective-value differences.
+\item
+  Convergence behavior.
+\end{itemize}
+
+Runs match seeds, splits, and hyperparameters where possible, explicitly
+label simulated quantization versus native low-precision execution, and
+watch for underflow, overflow, non-finite values, or moment instability.
+
+\subsection{Statistical Inference and
+Reproducibility}\label{statistical-inference-and-reproducibility}
+
+Across \(S\) paired seeds, given metrics \(M_{A,s}\) and \(M_{B,s}\) and
+paired differences \(\Delta_s = M_{A,s} - M_{B,s}\),
+\texttt{paired\_bootstrap\_diff} computes mean difference
+\(\overline{\Delta} = \frac{1}{S}\sum_{s=1}^{S}\Delta_s\), standard
+error \(SE(\overline{\Delta}) = \frac{s_{\Delta}}{\sqrt{S}}\) with
+\(s_{\Delta} = \sqrt{\frac{1}{S-1} \sum_{s=1}^{S} (\Delta_s-\overline{\Delta})^2}\),
+and bootstrap confidence intervals---including normal, percentile,
+\(.632/.632+\), and test-set bootstrap intervals---from resampled means
+\(\overline{\Delta}^{*(b)} = \frac{1}{S} \sum_{s\in I_b}\Delta_s\)
+\citep{efron1979bootstrap, efron1997improvements}.
+
+Paired resampling preserves seed alignment across compared methods or
+samplers. Evaluating \(\Delta_s\) on the exact same seed \(s\) removes
+between-seed variance that would otherwise widen confidence intervals if
+two methods were compared across independent seed pools.
+
+We log:
+
+\begin{itemize}
+\item
+  Training and validation loss.
+\item
+  Binary cross-entropy.
+\item
+  Accuracy.
+\item
+  Precision.
+\item
+  Recall.
+\item
+  F1 score.
+\item
+  Area under the ROC curve.
+\item
+  Area under the precision-recall curve.
+\item
+  Gradient variance.
+\item
+  Effective sample size.
+\item
+  Relative numerical drift.
+\item
+  Runtime, throughput (samples/sec), and memory usage.
+\end{itemize}
+
+On imbalanced tasks, precision-recall and class-specific metrics
+accompany accuracy. When illicit transactions or risky wallets represent
+a small fraction of observations, a naive majority-class predictor can
+achieve high accuracy while missing almost all positives, making PR-AUC,
+recall, and precision essential diagnostics.
+
+\subsection{Computational Complexity}\label{computational-complexity}
+
+We characterize asymptotic vs.~hardware complexity regimes across
+state-space size, trajectory length, parameter count, sample count, and
+edge count---relating \(\mathcal{O}(n\log n)\) mixing/spectral
+transforms \citep{cooley1965algorithm}, sub-quadratic (Karatsuba/FFT)
+convolutions \citep{karatsuba1962multiplication}, word-RAM/Four-Russians
+\(\log n\) factors \citep{arlazarov1970economical}, and quasi-polynomial
+\(2^{\mathcal{O}((\log n)^c)}\) symmetry decompositions
+\citep{mednykh2018circulant, mednykh2021cyclic, estelyi2022jacobian} to
+empirical scaling and matrix conditioning.
+
+\subsubsection{Exact Markov-Chain
+Construction}\label{exact-markov-chain-construction}
+
+Enumerating \(|\Omega_n| = \binom{2n}{n}\) states with up to \(2n\) slot
+transitions per state takes
+\(\mathcal{O}\!\left(\binom{2n}{n}\,2n\right)\) transition steps,
+\(\mathcal{O}(|\Omega_n|^2)\) storage, and \(\mathcal{O}(|\Omega_n|^3)\)
+dense eigendecomposition time, limiting exact dense eigensolves to small
+\(n\). Even modest increases in \(n\) rapidly expand the state space:
+\(|\Omega_2|=6\), \(|\Omega_3|=20\), \(|\Omega_4|=70\),
+\(|\Omega_5|=252\), and \(|\Omega_6|=924\), so dense
+\(|\Omega_n| \times |\Omega_n|\) matrices grow from \(36\) entries to
+\(853,776\) entries by \(n=6\).
+
+\subsubsection{Empirical Markov-Chain
+Simulation}\label{empirical-markov-chain-simulation}
+
+Simulating \(T\) steps takes \(\mathcal{O}(Tn)\) time and
+\(\mathcal{O}(Tn)\) storage (or less with streaming summaries), plus
+\(\mathcal{O}(T+K)\) for \(K\)-block aggregation, while fast spectral
+transforms and shuffle/convolution structures reach
+\(\mathcal{O}(n\log n)\) or sub-quadratic (Karatsuba/FFT) complexity
+\citep{cooley1965algorithm, karatsuba1962multiplication},
+word-RAM/Four-Russians packing achieves \(\log n\) speedups
+\citep{arlazarov1970economical}, and symmetry/automorphism block
+decompositions scale as \(2^{\mathcal{O}((\log n)^c)}\) in structured
+settings
+\citep{mednykh2018circulant, mednykh2021cyclic, estelyi2022jacobian}.
+
+\subsubsection{First-Order Optimization}\label{first-order-optimization}
+
+Dense neural training takes roughly \(\mathcal{O}(N_{\mathrm{train}}p)\)
+per epoch for \(p\) parameters, while graph models add edge and
+message-passing costs.
+
+\subsubsection{Curvature-Aware
+Optimization}\label{curvature-aware-optimization-1}
+
+Dense Hessians take \(\mathcal{O}(p^2)\) memory and \(\mathcal{O}(p^3)\)
+factorization time, so direct Newton benchmarks focus on small problems
+while larger models rely on matrix-free or iterative curvature methods.
+
+\subsubsection{Temporal Graph Learning}\label{temporal-graph-learning}
+
+On a graph with \(N\) nodes, \(E\) edges, input size \(d\), and hidden
+width \(h\), a message-passing layer scales as \(\mathcal{O}(Ndh+Eh)\),
+favoring first-order and adaptive methods on large graphs.
+
+\subsection{Experimental Configuration and Benchmark
+Matrix}\label{experimental-configuration-and-benchmark-matrix}
+
+Shared settings in \texttt{config.yaml} and CLI flags
+(\texttt{-\/-seed}, \texttt{-\/-lr}, \texttt{-\/-qmd}) govern runs
+across Python and R (Table \iffalse\fi\ref{tab:benchmark-matrix}), and
+both packages emit standardized records following the canonical output
+schema in Table \iffalse\fi\ref{tab:schema}. Because multi-factor
+experiments span architectures, optimizers, numerical formats, hidden
+widths, batch sizes, sampling schedules, state-space sizes, and paired
+random seeds, grouping the experimental design space alongside the
+shared output schema establishes clear comparability across
+\texttt{scalespec} and \texttt{scalespecR}.
+
+The matrix specifies the design space rather than claiming every cell
+has been run in every experiment.
+
+Each run logs seeds, config parameters, versions, precision, and split
+boundaries. Missing or inapplicable schema fields are recorded
+explicitly rather than fabricated.
+
+Artifacts include:
+
+\begin{itemize}
+\item
+  Exact and empirical spectral summaries.
+\item
+  Markov-chain trajectory and stationary diagnostics.
+\item
+  Block-weighted estimator summaries.
+\item
+  Gradient variance, bootstrap intervals, and autocorrelation plots.
+\item
+  Optimization loss trajectories.
+\item
+  Precision-drift summaries.
+\item
+  Cross-language validation outputs.
+\item
+  Runtime and memory logs.
+\end{itemize}
+
+Shared schemas allow direct comparison across \texttt{scalespec} and
+\texttt{scalespecR}.
+
+\section{Experiments}\label{experiments}
+
+\subsection{Experimental Setup}\label{experimental-setup}
+
+Our experiments span three tiers:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Exact spectral checks on top-to-random chains over unlabeled balanced
+  binary words.
+\item
+  Empirical Markov trajectories, stationary distribution checks,
+  \texttt{uniform}/\texttt{markov}/\texttt{block} sampling, and
+  block-weighted estimators.
+\item
+  Optimization and temporal graph-learning benchmarks.
+\end{enumerate}
+
+\texttt{scalespec} and \texttt{scalespecR} follow matching definitions
+and schemas under \texttt{./run\_pipeline.sh}, writing outputs and
+figures automatically (Tables \iffalse\fi\ref{tab:tasks-splits} and
+\iffalse\fi\ref{tab:temporal-benchmark} and Figure
+\iffalse\fi\ref{fig:trajectories-bars}). Contrasting transition-level
+predictions, wallet-level aggregations, causal flow graphs, and
+ill-conditioned tabular inputs establishes a broad evaluation suite
+across fixed chronological windows and configurable synthetic splits
+before examining individual spectral and optimization diagnostics in
+detail.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{8pt}
+\caption{Temporal split and benchmark task overview across Elliptic++ and synthetic datasets.}
+\label{tab:tasks-splits}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Dataset / Task} & \textbf{Train Window} & \textbf{Val / Test} & \textbf{Structural Role} \\
+\midrule
+\texttt{tx\_node} (Elliptic++) & $t \le 34$ & $(34,41]$ / $>41$ & Transition-level risk \\
+\texttt{addr\_wallet} (Elliptic++) & $t \le 34$ & $(34,41]$ / $>41$ & State-level aggregation \\
+\texttt{tx\_graph} (Elliptic++) & $t \le 34$ & $(34,41]$ / $>41$ & Causal flow graph \\
+General Tabular & $t \le T_{\mathrm{train}}$ & $(T_{\mathrm{train}},T_{\mathrm{val}}]$ / $>T_{\mathrm{val}}$ & Ill-conditioned $\mathbf{X}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+\textbf{Dataset / Task} & \textbf{Train Window} & \textbf{Val / Test} &
+\textbf{Structural Role} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{tx\_node} (Elliptic++) & \$t \textbackslash le 34\$ &
+\$(34,41{]}\$ / \$\textgreater41\$ & Transition-level risk \\
+\texttt{addr\_wallet} (Elliptic++) & \$t \textbackslash le 34\$ &
+\$(34,41{]}\$ / \$\textgreater41\$ & State-level aggregation \\
+\texttt{tx\_graph} (Elliptic++) & \$t \textbackslash le 34\$ &
+\$(34,41{]}\$ / \$\textgreater41\$ & Causal flow graph \\
+General Tabular & \$t \textbackslash le
+T\_\{\textbackslash mathrm\{train\}\}\$ &
+\$(T\_\{\textbackslash mathrm\{train\}\},T\_\{\textbackslash mathrm\{val\}\}{]}\$
+/ \$\textgreater T\_\{\textbackslash mathrm\{val\}\}\$ & Ill-conditioned
+\$\textbackslash mathbf\{X\}\$ \\
+\end{longtable}
+}
+
+\fi
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{8pt}
+\caption{Temporal prediction benchmark and evaluation protocol.}
+\label{tab:temporal-benchmark}
+\begin{tabular}{lllll}
+\toprule
+\textbf{Dataset} & \textbf{Task} & \textbf{Training} & \textbf{Validation} & \textbf{Test} \\
+\midrule
+Elliptic++ & Transaction prediction & $t\le 34$ & $34<t\le 41$ & $t>41$ \\
+Elliptic++ & Wallet prediction & $t\le 34$ & $34<t\le 41$ & $t>41$ \\
+Elliptic++ & Transaction graph & $t\le 34$ & $34<t\le 41$ & $t>41$ \\
+Synthetic & Binary classification & Configurable & Configurable & Configurable \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+\textbf{Dataset} & \textbf{Task} & \textbf{Training} &
+\textbf{Validation} & \textbf{Test} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Elliptic++ & Transaction prediction & \$t\textbackslash le 34\$ & \$34 &
+\$t\textgreater41\$ \\
+Elliptic++ & Wallet prediction & \$t\textbackslash le 34\$ & \$34 &
+\$t\textgreater41\$ \\
+Elliptic++ & Transaction graph & \$t\textbackslash le 34\$ & \$34 &
+\$t\textgreater41\$ \\
+Synthetic & Binary classification & Configurable & Configurable &
+Configurable \\
+\end{longtable}
+}
+
+\fi
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/trajectories_bars.pdf}
+\caption{Optimization and precision comparison: (a) damped vs. oscillatory loss trajectories across solvers, and (b) grouped effective relaxation time and precision drift across hidden widths $h \in \{32, 64, 128\}$.}
+\label{fig:trajectories-bars}
+\end{figure*}
+
+\iffalse
+
+\begin{figure}
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/trajectories_bars.png}
+
+}
+
+\caption{\textbf{Figure 5.} Optimization and precision comparison: (a)
+damped vs.~oscillatory loss trajectories across solvers, and (b) grouped
+effective relaxation time and precision drift across hidden widths
+\(h \in \{32, 64, 128\}\).}
+
+\end{figure}%
+
+\fi
+
+\subsection{Exact Spectral Benchmark}\label{exact-spectral-benchmark}
+
+For unlabeled balanced binary words \(\Omega_n\) of cardinality
+\(|\Omega_n| = \binom{2n}{n}\), popping the top bit and inserting it
+uniformly across \(2n\) slots gives transition probabilities
+
+\[
+\begin{aligned}
+P_n(w,w') &= \frac{1}{2n} \sum_{r=1}^{2n} \mathbf{1}\!\left\{w' = \operatorname{insert}_r(\operatorname{remove}_1(w))\right\} \\
+&= \frac{k(w,w')}{2n},
+\end{aligned}
+\]
+
+where \(k(w,w') \ge 1\) counts insertion slots producing \(w'\).
+
+The theoretical eigenvalues are
+
+\[
+\operatorname{Spec}(P_n) = \left\{ 1, \frac{j}{2n} : 0 \le j \le 2n-2 \right\},
+\]
+
+with \((2n-1)/(2n)\) absent, \(\lambda_2(P_n) = 1 - \frac{1}{n}\), and
+
+\[
+\begin{aligned}
+\gamma_n &= \frac{1}{n}, \\
+\tau_{\mathrm{rel}} &= n.
+\end{aligned}
+\]
+
+We compare numerical eigenvalues and multiplicities against theory via
+
+\[
+\epsilon_{\mathrm{spec}} = \max_j \left|\lambda_j^{\mathrm{numerical}} - \lambda_j^{\mathrm{theoretical}}\right|,
+\]
+
+validating transition assembly and establishing a baseline for
+trajectory experiments. In practice, \(\epsilon_{\mathrm{spec}}\) sits
+near machine roundoff on small dense matrices, confirming that
+slot-lumping transition counts and eigenvalues match theoretical
+formulas before running long stochastic simulations.
+
+\subsection{Empirical Markov-Chain
+Sampling}\label{empirical-markov-chain-sampling}
+
+Along a trajectory \(X_0,X_1,\ldots,X_T\) initialized by shuffling
+\texttt{{[}0{]}*n\ +\ {[}1{]}*n} (drawn from
+\(\pi_n(w) = 1/\binom{2n}{n}\)), \texttt{empirical\_stationary\_check}
+compares empirical state frequencies
+\(\hat{\pi}_T(w) = \frac{1}{T}\sum_{t=1}^T \mathbf{1}\{W_t = w\}\)
+against \(1/\binom{2n}{n}\) via total variation distance
+
+\[
+\begin{aligned}
+d_{\mathrm{TV}}(\hat{\pi}_T, \pi_n)
+&= \frac{1}{2}\sum_{w \in \Omega_n} \left|\hat{\pi}_T(w) - \frac{1}{\binom{2n}{n}}\right|,
+\end{aligned}
+\]
+
+max error \(\max_w |\hat{\pi}_T(w) - 1/\binom{2n}{n}|\), and \(\chi^2\),
+testing finite-sample equilibration, non-reversible balance, and
+slot-indexing accuracy.
+
+For an observable \(f : \Omega_n \to \mathbb{R}\) (such as
+\(f_{\mathrm{first}}\) or \(f_{\mathrm{half}}\)), we track
+\(\widehat{\mu}_T(f) = \frac{1}{T+1} \sum_{k=0}^{T} f(X_k)\) against
+\(\mu(f) = \sum_{w \in \Omega_n} \pi_n(w) f(w)\) via
+\(\epsilon_T(f) = \left|\widehat{\mu}_T(f) - \mu(f)\right|\), along with
+empirical autocorrelation
+
+\[
+\begin{aligned}
+\widehat{\rho}(r)
+&= \frac{\sum_{k=0}^{T-r} (f(X_k)-\overline{f})(f(X_{k+r})-\overline{f})}{\sum_{k=0}^{T} (f(X_k)-\overline{f})^2},
+\end{aligned}
+\]
+
+estimated integrated autocorrelation time
+
+\[
+\widehat{\tau}_{\mathrm{int}} = 1 + 2\sum_{r=1}^{R}\widehat{\rho}(r),
+\]
+
+and effective sample size
+
+\[
+\widehat{\mathrm{ESS}} = \frac{T+1}{\widehat{\tau}_{\mathrm{int}}}.
+\]
+
+Together these diagnostics show:
+
+\begin{itemize}
+\item
+  Spectral gaps govern asymptotic relaxation rates.
+\item
+  Lagged autocorrelations capture finite-lag persistence.
+\item
+  Integrated autocorrelation time summarizes cumulative variance
+  inflation.
+\item
+  Effective sample size measures information content relative to nominal
+  step count \(T\).
+\end{itemize}
+
+Empirical \(\widehat{\tau}_{\mathrm{int}}\) and theoretical
+\(\tau_{\mathrm{rel}} = n\) are reported side by side rather than
+conflated. Bringing the verified spectral and mixing diagnostics table
+(Table \iffalse\fi\ref{tab:verified-spectral}), empirical stationary
+checks (Table \iffalse\fi\ref{tab:verified-stationary}), exact spectral
+scaling plot (Figure \iffalse\fi\ref{fig-verified-spectral}), and
+empirical mixing versus theoretical relaxation plot (Figure
+\iffalse\fi\ref{fig-verified-tau}) directly into this section lets
+readers evaluate finite-sample equilibration and integrated
+autocorrelation times alongside the theoretical trajectory formulas.
+Notice also how \texttt{tau\_half} increases smoothly with \(n\) from
+\(2.199\) at \(n=2\) to \(5.262\) at \(n=5\), mirroring the linear rise
+in \(\tau_{\mathrm{rel}} = n\) while remaining bounded below worst-case
+single-mode relaxation. At the same time, as \(|\Omega_n|\) grows from
+\(6\) states at \(n=2\) to \(252\) states at \(n=5\) over a fixed
+trajectory budget, per-state empirical counts become sparser, explaining
+why \(d_{\mathrm{TV}}\) and \(\chi^2\) rise with \(n\) even though the
+chain is initialized at stationarity.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Exact Spectral Scaling and Mixing Diagnostics ($n \in \{2,3,4,5\}$)}
+\label{tab:verified-spectral}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+n & states & lam\_sub & gap & t\_rel & eig\_res & eig\_err & tau\_1 & ess\_1 & tau\_half \\
+\midrule
+2 & 6 & 0.5 & 0.5 & 2 & 5.573e-16 & 3.608e-16 & 1.576 & 2538 & 2.199 \\
+3 & 20 & 0.6667 & 0.3333 & 3 & 1.656e-15 & 1.332e-15 & 1.89 & 2117 & 3.738 \\
+4 & 70 & 0.75 & 0.25 & 4 & 1.101e-15 & 1.549e-14 & 2.262 & 1769 & 4.66 \\
+5 & 252 & 0.8 & 0.2 & 5 & 4.171e-15 & 1.431e-13 & 2.137 & 1872 & 5.262 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llllllllll@{}}
+\toprule\noalign{}
+n & states & lam\_sub & gap & t\_rel & eig\_res & eig\_err & tau\_1 &
+ess\_1 & tau\_half \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2 & 6 & 0.5 & 0.5 & 2 & 5.573e-16 & 3.608e-16 & 1.576 & 2538 & 2.199 \\
+3 & 20 & 0.6667 & 0.3333 & 3 & 1.656e-15 & 1.332e-15 & 1.89 & 2117 &
+3.738 \\
+4 & 70 & 0.75 & 0.25 & 4 & 1.101e-15 & 1.549e-14 & 2.262 & 1769 &
+4.66 \\
+5 & 252 & 0.8 & 0.2 & 5 & 4.171e-15 & 1.431e-13 & 2.137 & 1872 &
+5.262 \\
+\end{longtable}
+}
+
+\fi
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{10pt}
+\caption{Empirical Stationary Distribution Check ($\hat{\pi}(w)$ vs. $1/\binom{2n}{n}$)}
+\label{tab:verified-stationary}
+\begin{tabular}{lrrrrr}
+\toprule
+n & states & pi\_true & d\_TV & max\_err & chi2 \\
+\midrule
+2 & 6 & 0.1667 & 0.0048 & 0.004067 & 2.272 \\
+3 & 20 & 0.05 & 0.02373 & 0.005467 & 49.09 \\
+4 & 70 & 0.01429 & 0.03283 & 0.004114 & 112.1 \\
+5 & 252 & 0.003968 & 0.06577 & 0.001635 & 418.2 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llllll@{}}
+\toprule\noalign{}
+n & states & pi\_true & d\_TV & max\_err & chi2 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2 & 6 & 0.1667 & 0.0048 & 0.004067 & 2.272 \\
+3 & 20 & 0.05 & 0.02373 & 0.005467 & 49.09 \\
+4 & 70 & 0.01429 & 0.03283 & 0.004114 & 112.1 \\
+5 & 252 & 0.003968 & 0.06577 & 0.001635 & 418.2 \\
+\end{longtable}
+}
+
+\fi
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/spectral_scaling.png}
+\caption{Exact Spectral Gap Scaling across balanced word half-lengths $n \in \{2,3,4,5\}$ from the \texttt{scalespec} pipeline.}
+\label{fig-verified-spectral}
+\end{figure*}
+
+\iffalse
+
+\begin{figure}
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/spectral_scaling.png}
+
+}
+
+\caption{\textbf{Figure 6.} Exact Spectral Gap Scaling across balanced
+word half-lengths \(n \in \{2,3,4,5\}\) from the scalespec pipeline.}
+
+\end{figure}%
+
+\fi
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/tau_vs_relaxation.png}
+\caption{Empirical Mixing vs. Theoretical Relaxation Time comparing $\tau_{\mathrm{rel}} = n$ against empirical $\widehat{\tau}_{\mathrm{int}}$ for $f_{\mathrm{first}}$ and $f_{\mathrm{half}}$.}
+\label{fig-verified-tau}
+\end{figure*}
+
+\iffalse
+
+\begin{figure}
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/tau_vs_relaxation.png}
+
+}
+
+\caption{\textbf{Figure 7.} Empirical Mixing vs.~Theoretical Relaxation
+Time comparing \(\tau_{\mathrm{rel}} = n\) against empirical
+\(\widehat{\tau}_{\mathrm{int}}\) for \(f_{\mathrm{first}}\) and
+\(f_{\mathrm{half}}\).}
+
+\end{figure}%
+
+\fi
+
+\subsubsection{Slow and Fast Spectral
+Regimes}\label{slow-and-fast-spectral-regimes}
+
+As \(n\) rises, \(\gamma_n = \frac{1}{n}\) falls and
+\(\tau_{\mathrm{rel}} = n\) grows, lengthening persistence across steps.
+
+Empirical runs assess:
+
+\begin{itemize}
+\item
+  Lagged autocorrelation.
+\item
+  Effective sample size.
+\item
+  Estimation error.
+\item
+  Initialization sensitivity.
+\item
+  Cross-seed dispersion.
+\end{itemize}
+
+These checks test how theoretical scaling appears in finite runs.
+
+\subsection{Block-Weighted Estimation
+Results}\label{block-weighted-estimation-results}
+
+Across \(K\) blocks,
+\(\widehat{\mu}_{\mathrm{block}} = \sum_{b=1}^{K} \widehat{\pi}_b\widehat{\mu}_b\)
+is compared against uniform averaging via
+
+\[
+\begin{aligned}
+\operatorname{Bias} &= \mathbb{E}[\widehat{\mu}] - \mu, \\
+\operatorname{Var}(\widehat{\mu}) &= \mathbb{E}\!\left[(\widehat{\mu}-\mathbb{E}[\widehat{\mu}])^2\right], \\
+\operatorname{MSE}(\widehat{\mu}) &= \operatorname{Bias}(\widehat{\mu})^2 + \operatorname{Var}(\widehat{\mu}),
+\end{aligned}
+\]
+
+reporting weights, block sizes, and target estimands to separate
+variance reduction from estimand shifts
+\citep{politis1994stationary, kunsch1989jackknife}. Decomposing
+mean-squared error into squared bias and variance prevents conflating
+variance reduction from unequal block weights with changes in the target
+expectation itself.
+
+\subsection{Optimization Results Across Spectral
+Regimes}\label{optimization-results-across-spectral-regimes}
+
+We evaluate optimization jointly across sampling dependence, curvature
+conditioning, and numerical precision rather than in isolation. Placing
+the verified optimization loss and precision drift table (Table
+\iffalse\fi\ref{tab:verified-opt}) and paired bootstrap contrasts across
+sampling regimes (Table \iffalse\fi\ref{tab:verified-boot}) directly in
+this section connects the variance and drift derivations to concrete
+empirical summaries across \texttt{uniform}, \texttt{markov}, and
+\texttt{block} sampling. In Table \iffalse\fi\ref{tab:verified-opt},
+\texttt{markov} sampling achieves a lower final loss (\(0.2037\) in
+\texttt{fp64}/\texttt{fp32}) than both \texttt{uniform} (\(0.2176\)) and
+sticky \texttt{block} (\(0.2333\)) sampling on this benchmark, while
+Table \iffalse\fi\ref{tab:verified-boot} shows negative paired mean
+differences with confidence intervals below zero across all three
+pairwise contrasts (\texttt{uniform\_vs\_markov},
+\texttt{markov\_vs\_block}, and \texttt{uniform\_vs\_block}),
+underscoring that ordering and block structure materially affect
+finite-horizon optimization outcomes.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{10pt}
+\caption{Optimization Loss and Precision Drift Summary (Uniform, Markov, and Block)}
+\label{tab:verified-opt}
+\begin{tabular}{lrrrr}
+\toprule
+method & strategy & precision & final\_loss & drift\_vs\_fp64 \\
+\midrule
+SGD & uniform & fp64 & 0.2176 & 0.1735 \\
+SGD & uniform & fp32 & 0.2176 & 0.1735 \\
+SGD & uniform & bf16 & 0.213 & 0.175 \\
+SGD & markov & fp64 & 0.2037 & 0.1815 \\
+SGD & markov & fp32 & 0.2037 & 0.1815 \\
+SGD & markov & bf16 & 0.2031 & 0.1833 \\
+SGD & block & fp64 & 0.2333 & 0.1811 \\
+SGD & block & fp32 & 0.2333 & 0.1811 \\
+SGD & block & bf16 & 0.2277 & 0.1848 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllll@{}}
+\toprule\noalign{}
+method & strategy & precision & final\_loss & drift\_vs\_fp64 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+SGD & uniform & fp64 & 0.2176 & 0.1735 \\
+SGD & uniform & fp32 & 0.2176 & 0.1735 \\
+SGD & uniform & bf16 & 0.213 & 0.175 \\
+SGD & markov & fp64 & 0.2037 & 0.1815 \\
+SGD & markov & fp32 & 0.2037 & 0.1815 \\
+SGD & markov & bf16 & 0.2031 & 0.1833 \\
+SGD & block & fp64 & 0.2333 & 0.1811 \\
+SGD & block & fp32 & 0.2333 & 0.1811 \\
+SGD & block & bf16 & 0.2277 & 0.1848 \\
+\end{longtable}
+}
+
+\fi
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{10pt}
+\caption{Paired Bootstrap Comparison Across Sampling Regimes}
+\label{tab:verified-boot}
+\begin{tabular}{lrrr}
+\toprule
+comparison & mean\_diff & ci\_low & ci\_high \\
+\midrule
+uniform\_vs\_markov & -0.009822 & -0.01597 & -0.003811 \\
+markov\_vs\_block & -0.007767 & -0.01416 & -0.001763 \\
+uniform\_vs\_block & -0.01759 & -0.02465 & -0.01067 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% SCALESPEC_BENCHMARK_START
+
+\subsubsection{Confidence-Thresholded Quality, Multi-Seed Accuracy, and
+Error
+Calibration}\label{confidence-thresholded-quality-multi-seed-accuracy-and-error-calibration}
+
+To complement the spectral and bootstrap summaries, we evaluate
+predictive accuracy, confidence calibration, and precision sensitivity
+across confidence thresholds \(\tau \in [0, 0.99]\), optimizers, and
+temporal blocks. Figure \ref{fig:threshold-tradeoff} and Table
+\ref{tab:threshold-quality} show the coverage--accuracy trade-off as
+\(\tau\) increases, Figure \ref{fig:optimizer-accuracy} compares
+three-seed test accuracy across all six optimizers against the untrained
+baseline, Figure \ref{fig:block-accuracy} breaks down test accuracy
+across the four temporal blocks (\texttt{Block\ 0} through
+\texttt{Block\ 3}), Figure \ref{fig:error-confidence-cdf} plots the
+cumulative distribution of error confidence \(c(x)\) on misclassified
+test samples, and Table \ref{tab:full-benchmark} consolidates loss,
+precision drift, accuracy, and ECE across methods, sampling regimes, and
+numerical precisions.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Sign-prediction quality as a function of the confidence threshold $\tau$: validation samples kept ($n=240$ total) and accuracy of predictions across \texttt{uniform}, \texttt{markov}, and \texttt{block} sampling (\texttt{Adam}, \texttt{fp64}).}
+\label{tab:threshold-quality}
+\begin{tabular}{rrrrrrr}
+\toprule
+& \multicolumn{2}{c}{Uniform} & \multicolumn{2}{c}{Markov} & \multicolumn{2}{c}{Block} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+$\tau$ & Kept & Acc. & Kept & Acc. & Kept & Acc. \\
+\midrule
+0 & 240 & 96.7\% & 240 & 96.2\% & 240 & 96.2\% \\
+0.5 & 240 & 96.7\% & 240 & 96.2\% & 240 & 96.2\% \\
+0.7 & 168 & 100.0\% & 170 & 100.0\% & 167 & 100.0\% \\
+0.8 & 120 & 100.0\% & 123 & 100.0\% & 120 & 100.0\% \\
+0.9 & 68 & 100.0\% & 70 & 100.0\% & 68 & 100.0\% \\
+0.95 & 38 & 100.0\% & 37 & 100.0\% & 37 & 100.0\% \\
+0.99 & 6 & 100.0\% & 6 & 100.0\% & 5 & 100.0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllrrrrrrr}
+\toprule
+Method & Strategy & Precision & Seed & Final loss & Drift vs.\ \texttt{fp64} & Test acc. & Fixed / broken & $c(x)$ on errors & ECE \\
+\midrule
+Untrained base & -- & \texttt{fp64} & 42 & -- & -- & 42.0\% & -- & 0.574 & 0.150 \\
+\midrule
+SGD & \texttt{uniform} & \texttt{fp64} & 0 & 0.0746 & 0.0792 & 96.8\% & 228 / 9 & 0.537 & 0.187 \\
+SGD & \texttt{markov} & \texttt{fp64} & 0 & 0.0756 & 0.0778 & 96.5\% & 229 / 11 & 0.538 & 0.183 \\
+SGD & \texttt{block} & \texttt{bf16} & 0 & 0.0846 & 0.1044 & 96.5\% & 227 / 9 & 0.539 & 0.186 \\
+Momentum & \texttt{uniform} & \texttt{fp64} & 0 & 0.0607 & 0.0296 & 95.8\% & 225 / 10 & 0.525 & 0.176 \\
+Momentum & \texttt{markov} & \texttt{fp64} & 0 & 0.0595 & 0.0432 & 96.5\% & 227 / 9 & 0.535 & 0.177 \\
+Momentum & \texttt{block} & \texttt{bf16} & 0 & 0.0596 & 0.0397 & 96.8\% & 227 / 8 & 0.537 & 0.181 \\
+RMSProp & \texttt{uniform} & \texttt{fp64} & 0 & 0.0599 & 0.0388 & 96.2\% & 227 / 10 & 0.530 & 0.174 \\
+RMSProp & \texttt{markov} & \texttt{fp64} & 0 & 0.0610 & 0.0410 & 96.2\% & 228 / 11 & 0.531 & 0.175 \\
+RMSProp & \texttt{block} & \texttt{bf16} & 0 & 0.0595 & 0.0381 & 96.8\% & 227 / 8 & 0.537 & 0.181 \\
+Adam & \texttt{uniform} & \texttt{fp64} & 0 & 0.0609 & 0.0000 & 96.5\% & 227 / 9 & 0.531 & 0.180 \\
+Adam & \texttt{markov} & \texttt{fp64} & 0 & 0.0615 & 0.0112 & 96.8\% & 228 / 9 & 0.535 & 0.182 \\
+Adam & \texttt{block} & \texttt{bf16} & 0 & 0.0812 & 0.0862 & 96.8\% & 228 / 9 & 0.538 & 0.189 \\
+Adam & \texttt{uniform} & \texttt{fp64} & 1 & 0.0618 & 0.0087 & 96.5\% & 227 / 9 & 0.531 & 0.180 \\
+Adam & \texttt{uniform} & \texttt{fp64} & 2 & 0.0613 & 0.0102 & 96.2\% & 227 / 10 & 0.529 & 0.178 \\
+AdamW & \texttt{uniform} & \texttt{fp64} & 0 & 0.0615 & 0.0049 & 96.5\% & 227 / 9 & 0.531 & 0.180 \\
+AdamW & \texttt{markov} & \texttt{fp64} & 0 & 0.0621 & 0.0129 & 96.8\% & 228 / 9 & 0.535 & 0.183 \\
+AdamW & \texttt{block} & \texttt{bf16} & 0 & 0.0834 & 0.0898 & 96.5\% & 228 / 10 & 0.535 & 0.187 \\
+Newton & \texttt{uniform} & \texttt{fp64} & 0 & 0.1005 & 0.0873 & 96.2\% & 227 / 10 & 0.527 & 0.193 \\
+Newton & \texttt{markov} & \texttt{fp64} & 0 & 0.0954 & 0.0850 & 96.5\% & 227 / 9 & 0.529 & 0.194 \\
+Newton & \texttt{block} & \texttt{bf16} & 0 & 0.1478 & 0.1335 & 96.2\% & 226 / 9 & 0.530 & 0.201 \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Multi-parameter optimization and calibration benchmark on held-out temporal blocks ($n=400$ test samples).}
+\label{tab:full-benchmark}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_threshold_tradeoff.png}
+\caption{Sign-prediction accuracy against the fraction of validation samples kept as confidence threshold $\tau$ increases from $0$ (left) to $0.99$ (right) across uniform, Markov, and block sampling.}
+\label{fig:threshold-tradeoff}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_optimizer_accuracy.png}
+\caption{Test accuracy across optimization methods over three seeds (\texttt{fp64}, \texttt{uniform} sampling), with individual seed markers and the dashed untrained baseline.}
+\label{fig:optimizer-accuracy}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_block_accuracy.png}
+\caption{Test accuracy across the four held-out temporal blocks (\texttt{Block 0}--\texttt{Block 3}, $n=100$ each) under \texttt{uniform}, \texttt{markov}, and \texttt{block} sampling (\texttt{Adam}, \texttt{fp64}).}
+\label{fig:block-accuracy}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_error_confidence_cdf.png}
+\caption{Cumulative distribution of confidence $c(x)$ on misclassified test samples ($n$ = number of errors). Curves further to the left indicate less overconfident errors.}
+\label{fig:error-confidence-cdf}
+\end{figure}
+
+% SCALESPEC_BENCHMARK_END
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+comparison & mean\_diff & ci\_low & ci\_high \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+uniform\_vs\_markov & -0.009822 & -0.01597 & -0.003811 \\
+markov\_vs\_block & -0.007767 & -0.01416 & -0.001763 \\
+uniform\_vs\_block & -0.01759 & -0.02465 & -0.01067 \\
+\end{longtable}
+}
+
+\fi
+
+\subsubsection{Gradient Variance Under Markovian
+Sampling}\label{gradient-variance-under-markovian-sampling}
+
+For stationary chain \((X_k)\) with transition operator \(P\),
+stationary distribution \(\pi\), and gradient \(g_k = g(X_k;\theta)\)
+with mean \(\overline{g}(\theta) = \mathbb{E}_{\pi}[g(X;\theta)]\) and
+lag-\(h\) covariance \(C_h = \operatorname{Cov}_{\pi}(g_0,g_h)\), a
+trajectory average \(\widehat{g}_B = \frac{1}{B}\sum_{k=1}^{B}g_k\) has
+covariance
+
+\[
+\begin{aligned}
+\operatorname{Cov}(\widehat{g}_B)
+&= \frac{1}{B^2}\bigg[BC_0 \\
+&\quad + \sum_{h=1}^{B-1} (B-h)(C_h+C_h^\top)\bigg],
+\end{aligned}
+\]
+
+with asymptotic covariance
+\(\Sigma_{\mathrm{LR}} = C_0 + \sum_{h=1}^{\infty} (C_h+C_h^\top)\) and
+\(\operatorname{Cov}(\widehat{g}_B) \approx \frac{\Sigma_{\mathrm{LR}}}{B}\).
+
+Spectral gap \(\gamma_n\) informs dependence persistence, while actual
+gradient variance also depends on how gradients align with eigenmodes
+and how the sampler schedules blocks.
+
+\subsubsection{Block-Weighted Gradient
+Estimation}\label{block-weighted-gradient-estimation}
+
+For block-weighted gradients
+\(\widehat{g}_{\mathrm{block}} = \sum_{b=1}^{K} \widehat{\pi}_b\widehat{g}_b\)
+with
+\(\widehat{g}_b = \frac{1}{B_b} \sum_{i\in\mathcal{B}_b} \nabla_\theta\ell_i(\theta)\),
+covariance is
+
+\[
+\begin{aligned}
+\operatorname{Cov}(\widehat{g}_{\mathrm{block}})
+&= \sum_{b=1}^{K} \sum_{r=1}^{K} \widehat{\pi}_b\widehat{\pi}_r \\
+&\quad \times \operatorname{Cov}(\widehat{g}_b,\widehat{g}_r),
+\end{aligned}
+\]
+
+retaining cross-block covariance when blocks are linked via
+\texttt{markov} or sequential temporal sampling.
+
+Comparing \texttt{uniform}, \texttt{markov}, and \texttt{block} (plus
+stratified/weighted variants) clarifies why \texttt{uniform} typically
+minimizes per-step variance, \texttt{markov} provides controlled mixing
+(\(\gamma_n = 1/n\)) without pure local drift, and \texttt{block} tests
+sticky local sampling.
+
+\subsection{Optimizer Comparison}\label{optimizer-comparison}
+
+We evaluate GD, \texttt{SGD}, Momentum, \texttt{RMSProp}, \texttt{Adam},
+\texttt{AdamW}, and Newton methods on
+\(\mathcal{L}_\lambda(\theta) = \frac{1}{N} \sum_{i=1}^{N} \ell_i(\theta) + \frac{\lambda}{2}\|\theta\|_2^2\)
+under matched splits, initializations, and seeds
+\citep{polyak1964some, nesterov1983method, duchi2011adagrad, kingma2015adam, loshchilov2019decoupled, bottou2018optimization}.
+
+\subsubsection{Gradient Descent}\label{gradient-descent-1}
+
+GD updates via \(\theta_{k+1} = \theta_k - \eta g_k\) as a deterministic
+full-batch baseline.
+
+\subsubsection{Stochastic Gradient
+Descent}\label{stochastic-gradient-descent-1}
+
+\texttt{SGD} updates via \(\theta_{k+1} = \theta_k - \eta_k g_k\),
+directly reflecting minibatch noise and \texttt{uniform}
+vs.~\texttt{markov} vs.~\texttt{block} sampling variance
+\citep{robbins1951stochastic}.
+
+\subsubsection{Momentum-Based
+Optimization}\label{momentum-based-optimization}
+
+Momentum updates \(m_k = \beta m_{k-1} + (1-\beta)g_k\) and
+\(\theta_{k+1} = \theta_k - \eta m_k\), smoothing noisy gradients but
+potentially carrying correlated or outdated directions across steps
+\citep{polyak1964some, nesterov1983method}.
+
+\subsubsection{RMSProp}\label{rmsprop-1}
+
+\texttt{RMSProp} updates \(v_k = \rho v_{k-1} + (1-\rho)g_k^2\) and
+\(\theta_{k+1} = \theta_k - \eta \frac{g_k}{\sqrt{v_k}+\epsilon}\) to
+scale coordinates with disparate gradient magnitudes
+\citep{duchi2011adagrad}.
+
+\subsubsection{Adam}\label{adam-1}
+
+\texttt{Adam} updates \(m_k = \beta_1 m_{k-1} + (1-\beta_1)g_k\) and
+\(v_k = \beta_2 v_{k-1} + (1-\beta_2)g_k^2\), applies bias correction
+\(\widehat{m}_k = \frac{m_k}{1-\beta_1^k}\) and
+\(\widehat{v}_k = \frac{v_k}{1-\beta_2^k}\), and updates
+\(\theta_{k+1} = \theta_k - \eta \frac{\widehat{m}_k}{\sqrt{\widehat{v}}_k+\epsilon}\)
+\citep{kingma2015adam}.
+
+\subsubsection{AdamW}\label{adamw-1}
+
+\texttt{AdamW} decouples weight decay via
+\(\theta_{k+1} = (1-\eta\lambda)\theta_k - \eta \frac{\widehat{m}_k}{\sqrt{\widehat{v}}_k+\epsilon}\),
+separating regularization from adaptive scaling
+\citep{loshchilov2019decoupled}.
+
+\subsubsection{Newton and Damped Newton
+Methods}\label{newton-and-damped-newton-methods-1}
+
+Newton solves \(H_k\Delta\theta_k = -g_k\) with
+\(\theta_{k+1} = \theta_k + \Delta\theta_k\), and damped Newton uses
+\((H_k+\delta I)\Delta\theta_k = -g_k\) (\(\delta > 0\)) via direct
+linear solves on tractable dimensions.
+
+\subsection{Curvature and Optimization
+Stability}\label{curvature-and-optimization-stability}
+
+For positive-definite \(H_k\), condition number
+\(\kappa(H_k) = \frac{\lambda_{\max}(H_k)}{\lambda_{\min}(H_k)}\)
+measures curvature anisotropy; on
+\(\mathcal{L}(\theta) = \frac{1}{2}\theta^\top H\theta - b^\top\theta\),
+GD satisfies \(\theta_{k+1}-\theta^* = (I-\eta H)(\theta_k-\theta^*)\)
+and requires \(0 < \eta < \frac{2}{\lambda_{\max}(H)}\).
+
+Varying feature scaling, regularization, width, and conditioning while
+tracking loss, gradient norm, step norm, \(\kappa(H_k)\), step count,
+runtime, and predictive metrics separates ill-conditioning from sampling
+noise. In ill-conditioned valleys with large \(\kappa(H_k)\), fixed
+learning rates that converge rapidly along high-curvature directions may
+progress slowly along flat directions, whereas damped Newton steps and
+preconditioned updates adapt to curvature anisotropy at higher per-step
+cost.
+
+\subsection{Interaction Between Sampling Dependence and
+Momentum}\label{interaction-between-sampling-dependence-and-momentum}
+
+Expanding \(m_k = \beta m_{k-1} + (1-\beta)g_k\) as
+\(m_k = (1-\beta) \sum_{j=0}^{\infty} \beta^j g_{k-j}\) yields
+
+\[
+\begin{aligned}
+\operatorname{Cov}(m_k)
+&= (1-\beta)^2 \sum_{i=0}^{\infty} \sum_{j=0}^{\infty} \beta^{i+j} \\
+&\quad \times \operatorname{Cov}(g_{k-i},g_{k-j}),
+\end{aligned}
+\]
+
+showing that correlated gradients (as in \texttt{markov} or
+\texttt{block} sampling) shape momentum covariance and second-moment
+dynamics beyond marginal gradient variance alone. When
+\(\operatorname{Cov}(g_{k-i}, g_{k-j}) > 0\) across lags, the double sum
+adds positive cross-covariance terms on top of the marginal variance
+terms
+\((1-\beta)^2 \sum_{j=0}^{\infty} \beta^{2j}\operatorname{Cov}(g_{k-j}, g_{k-j})\),
+amplifying momentum fluctuation and increasing directional persistence
+across consecutive parameter steps.
+
+\subsection{Optimization Diagnostics Across Numerical
+Precisions}\label{optimization-diagnostics-across-numerical-precisions}
+
+Comparing \texttt{fp64}, \texttt{fp32}, and simulated \texttt{bf16} via
+
+\[
+\epsilon_{\mathrm{prec}} = \frac{|z_{\mathrm{low}}-z_{\mathrm{fp64}}|}{|z_{\mathrm{fp64}}|+\epsilon}
+\]
+
+across:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Transition probabilities.
+\item
+  Eigenvalues.
+\item
+  Spectral gaps.
+\item
+  Gradient norms.
+\item
+  Hessian quantities.
+\item
+  Moment buffers.
+\item
+  Final parameters.
+\item
+  Predicted probabilities.
+\end{enumerate}
+
+We separate native execution from simulated quantization
+(\texttt{to\_bf16\_sim}) and track how \texttt{bf16}'s wider exponent
+range but smaller mantissa affects small gradients and moments
+\citep{higham2002accuracy, micikevicius2018mixed}.
+
+\subsection{Short-Run and Long-Run Optimization
+Behavior}\label{short-run-and-long-run-optimization-behavior}
+
+Short-run checks track early loss drop, gradient norms, initialization
+sensitivity, numerical stability, and early validation scores, while
+long-run checks evaluate final objectives, seed consistency, accumulated
+drift, generalization, and compute cost, avoiding single-number
+rankings. A solver that drops training loss rapidly during the first few
+dozen steps can still stall near a saddle or flat valley later, whereas
+an optimizer with steadier gradient norms and lower drift may overtake
+it over longer horizons.
+
+\subsection{Statistical Comparison of Optimization
+Methods}\label{statistical-comparison-of-optimization-methods}
+
+Using paired seeds \(s=1,\ldots,S\), \(\Delta_s = M_{A,s} - M_{B,s}\)
+and \(\overline{\Delta} = \frac{1}{S} \sum_{s=1}^{S}\Delta_s\) with
+paired bootstrap intervals quantify comparative differences under
+identical chronological splits, emphasizing PR-AUC and recall under
+class imbalance \citep{efron1979bootstrap, efron1997improvements}.
+
+\subsection{Summary of the Optimization
+Regimes}\label{summary-of-the-optimization-regimes}
+
+Table \iffalse\fi\ref{tab:regimes} summarizes sampling, optimization,
+and numerical regimes. Spanning this full-width reference table across
+both columns gives clean breathing room to each regime's sampling
+characteristics, optimization dynamics, and primary diagnostics without
+cramped column wrapping.
+
+Using spectral diagnostics to characterize sampling persistence
+alongside curvature and precision gives a structured way to interpret
+optimization dynamics.
+
+\subsection{Large-Scale Benchmark
+Results}\label{large-scale-benchmark-results}
+
+We test scalability across architectures, optimizers, precisions, and
+temporal graph tasks to see how spectral and sampling diagnostics carry
+over to larger models.
+
+We organize results along four axes:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Model architecture and width scaling.
+\item
+  Optimizer dynamics.
+\item
+  Precision and runtime/memory efficiency.
+\item
+  Temporal graph structure and predictive accuracy.
+\end{enumerate}
+
+Controlled synthetic runs and Elliptic++ tasks complement each other
+\citep{weber2019elliptic, elmougy2023ellipticpp}.
+
+\subsubsection{Experimental Model
+Architectures}\label{experimental-model-architectures}
+
+\textbf{Multilayer perceptrons.}
+
+Two-layer MLPs \(h = \phi(W_1x+b_1)\),
+\(\widehat{y} = \sigma(W_2h+b_2)\) with widths \(h \in \{32,64,128\}\)
+(and \(256\) in extended sweeps) isolate optimization and precision
+effects from graph topology. Varying width \(h\) changes parameter count
+and Jacobian/Hessian conditioning while keeping forward structure clean
+enough to measure parameter drift and optimization dynamics directly.
+
+\textbf{Graph neural networks.}
+
+Causal \texttt{GraphSAGE} updates
+\citep{hamilton2017inductive, velickovic2018graph, xu2019powerful, gilmer2017neural}
+
+\[
+\begin{aligned}
+h_v^{(\ell+1)} &= \phi\!\Big(W_{\mathrm{self}}^{(\ell)} h_v^{(\ell)} \\
+&\quad + W_{\mathrm{neigh}}^{(\ell)} \operatorname{AGG}\!\big(\{h_u^{(\ell)} : u \in \mathcal{N}(v)\}\big)\Big)
+\end{aligned}
+\]
+
+vary width, depth, and aggregation under strict chronological cutoffs.
+
+\subsubsection{Model Scaling and Computational
+Complexity}\label{model-scaling-and-computational-complexity}
+
+For \(p\) parameters, \(N\) training items, and \(E\) edges, dense epoch
+cost is roughly \(\mathcal{O}(Np)\) and sparse \texttt{GraphSAGE} layer
+cost is \(\mathcal{O}(Ndh+Eh)\), evaluated via parameter count, epoch
+time, peak memory, total runtime, throughput, validation metrics, and
+stability while relying on empirical/block diagnostics rather than dense
+word matrices at scale.
+
+\subsubsection{Optimization Scaling Across Model
+Widths}\label{optimization-scaling-across-model-widths}
+
+We compare \texttt{SGD}, Momentum, \texttt{RMSProp}, \texttt{Adam},
+\texttt{AdamW}, and Newton methods across widths, tracking initial
+progress, gradient norm stability, learning-rate sensitivity, validation
+loss, throughput, and memory, while restricting dense Newton solves to
+smaller models.
+
+\subsubsection{Precision and Model-Scaling
+Experiments}\label{precision-and-model-scaling-experiments}
+
+Across \texttt{fp64}, \texttt{fp32}, and simulated \texttt{bf16},
+relative discrepancy against \texttt{fp64} is
+
+\[
+\epsilon_M = \frac{|M_{\mathrm{precision}} - M_{\mathrm{fp64}}|}{|M_{\mathrm{fp64}}| + \varepsilon},
+\]
+
+evaluated across losses, gradient norms, updates, probabilities,
+spectra, and convergence alongside runtime and memory, separating native
+execution from quantization simulation
+\citep{higham2002accuracy, micikevicius2018mixed}.
+
+\subsection{Transaction and Wallet Prediction
+Results}\label{transaction-and-wallet-prediction-results}
+
+On Elliptic++ (\texttt{tx\_node}, \texttt{addr\_wallet}, and
+\texttt{tx\_graph}) \citep{weber2019elliptic, elmougy2023ellipticpp}, we
+evaluate chronological generalization alongside sampling dependence and
+class imbalance.
+
+\subsubsection{Transaction-Level
+Prediction}\label{transaction-level-prediction}
+
+Predicting \(\widehat{p}_i = P(y_i=1 \mid x_i)\) on \((x_i,y_i,t_i)\)
+uses ROC-AUC, PR-AUC, precision, recall, F1, and BCE, comparing
+optimizers and block samplers on fixed splits.
+
+\subsubsection{Empirical Elliptic++ GPU vs.~CPU Benchmark (TITAN
+Xp)}\label{empirical-elliptic-gpu-vs.-cpu-benchmark-titan-xp}
+
+We scale the full 6-optimizer (\texttt{SGD}, \texttt{Momentum},
+\texttt{RMSProp}, \texttt{Adam}, \texttt{AdamW}, \texttt{Newton})
+\(\times\) 3-sampling (\texttt{uniform}, \texttt{markov} top-to-random,
+\texttt{block}) \(\times\) 3-precision (\texttt{fp64}, \texttt{fp32},
+\texttt{bf16}) matrix (54 CUDA runs plus 6 matched CPU
+\texttt{fp32}/\texttt{uniform} baselines; 60 runs total) to the real
+\textbf{Elliptic++} Bitcoin transaction graph (\texttt{203,769}
+transaction nodes, \texttt{364} causal features; loaded in
+\texttt{12.53s} on UC Berkeley SCF \texttt{roo}, NVIDIA TITAN Xp) under
+strict temporal cutoffs: Train \(t \le 34\) (\texttt{29,894} labeled
+nodes), Val \(35 \le t \le 41\) (\texttt{7,829}), and Test \(t > 41\)
+(\texttt{8,841}).
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccccr}
+\toprule
+Method & Strategy & Precision & Loss & Test Acc. & Illicit F1 & ECE & Drift vs. \texttt{fp64} & GPU (s) & CPU (s) & Speedup \\
+\midrule
+\texttt{AdamW}    & \texttt{uniform} & \texttt{fp32} & 0.0418  & \textbf{96.41\%} & \textbf{47.60\%} & 0.0276 & 0.0648       & 1.40 & 9.47 & \textbf{6.8$\times$} \\
+\texttt{Adam}     & \texttt{block}   & \texttt{fp64} & 0.1099  & 95.86\%          & 46.80\%          & 0.0222 & 0.0000       & 2.02 & ---  & --- \\
+\texttt{RMSProp}  & \texttt{uniform} & \texttt{fp32} & 0.0308  & 96.08\%          & 45.70\%          & 0.0316 & 0.1284       & 1.41 & 9.88 & \textbf{7.0$\times$} \\
+\texttt{AdamW}    & \texttt{uniform} & \texttt{bf16} & 0.0506  & 96.30\%          & 45.59\%          & 0.0286 & 0.1948       & 1.42 & ---  & --- \\
+\texttt{AdamW}    & \texttt{markov}  & \texttt{fp32} & 0.0002  & 74.48\%          & 19.43\%          & 0.1873 & 0.0171       & 1.36 & ---  & --- \\
+\texttt{SGD}      & \texttt{uniform} & \texttt{fp32} & 1.1495  & 79.12\%          & 21.85\%          & 0.2514 & 0.0000       & 1.17 & 5.91 & \textbf{5.1$\times$} \\
+\texttt{SGD}      & \texttt{markov}  & \texttt{fp32} & 0.4289  & 95.39\%          & 0.00\%           & 0.2774 & 0.0000       & 1.17 & ---  & --- \\
+\texttt{Momentum} & \texttt{uniform} & \texttt{fp32} & 0.4550  & 73.29\%          & 19.17\%          & 0.1032 & 0.0000       & 1.26 & 6.03 & \textbf{4.8$\times$} \\
+\texttt{Newton}   & \texttt{uniform} & \texttt{fp32} & 0.7968  & 29.23\%          & 11.31\%          & 0.4766 & 0.0004       & 1.21 & 5.72 & \textbf{4.7$\times$} \\
+\texttt{Newton}   & \texttt{uniform} & \texttt{bf16} & 18.3298 & 68.02\%          & 8.30\%           & 0.2720 & 2,253,565.75 & 1.93 & ---  & --- \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Representative Elliptic++ test performance and matched CPU vs. GPU wall-clock runtime (\texttt{run\_elliptic\_gpu.py}, NVIDIA TITAN Xp on UC Berkeley SCF \texttt{roo}).}
+\label{tab:elliptic-gpu}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lllllllllll@{}}
+\toprule\noalign{}
+Method & Strategy & Precision & Loss & Test Acc. & Illicit F1 & ECE &
+Drift vs. \texttt{fp64} & GPU (s) & CPU (s) & Speedup \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{AdamW} & \texttt{uniform} & \texttt{fp32} & 0.0418 &
+\textbf{96.41\%} & \textbf{47.60\%} & 0.0276 & 0.0648 & 1.40 & 9.47 &
+\textbf{6.8\$\textbackslash times\$} \\
+\texttt{Adam} & \texttt{block} & \texttt{fp64} & 0.1099 & 95.86\% &
+46.80\% & 0.0222 & 0.0000 & 2.02 & --- & --- \\
+\texttt{RMSProp} & \texttt{uniform} & \texttt{fp32} & 0.0308 & 96.08\% &
+45.70\% & 0.0316 & 0.1284 & 1.41 & 9.88 &
+\textbf{7.0\$\textbackslash times\$} \\
+\texttt{AdamW} & \texttt{uniform} & \texttt{bf16} & 0.0506 & 96.30\% &
+45.59\% & 0.0286 & 0.1948 & 1.42 & --- & --- \\
+\texttt{AdamW} & \texttt{markov} & \texttt{fp32} & 0.0002 & 74.48\% &
+19.43\% & 0.1873 & 0.0171 & 1.36 & --- & --- \\
+\texttt{SGD} & \texttt{uniform} & \texttt{fp32} & 1.1495 & 79.12\% &
+21.85\% & 0.2514 & 0.0000 & 1.17 & 5.91 &
+\textbf{5.1\$\textbackslash times\$} \\
+\texttt{SGD} & \texttt{markov} & \texttt{fp32} & 0.4289 & 95.39\% &
+0.00\% & 0.2774 & 0.0000 & 1.17 & --- & --- \\
+\texttt{Momentum} & \texttt{uniform} & \texttt{fp32} & 0.4550 & 73.29\%
+& 19.17\% & 0.1032 & 0.0000 & 1.26 & 6.03 &
+\textbf{4.8\$\textbackslash times\$} \\
+\texttt{Newton} & \texttt{uniform} & \texttt{fp32} & 0.7968 & 29.23\% &
+11.31\% & 0.4766 & 0.0004 & 1.21 & 5.72 &
+\textbf{4.7\$\textbackslash times\$} \\
+\texttt{Newton} & \texttt{uniform} & \texttt{bf16} & 18.3298 & 68.02\% &
+8.30\% & 0.2720 & 2,253,565.75 & 1.93 & --- & --- \\
+\end{longtable}
+}
+
+\fi
+
+Three empirical findings emerge from Table
+\iffalse\fi\ref{tab:elliptic-gpu}:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Consistent GPU acceleration:} Across all six solvers in
+  \texttt{fp32}/\texttt{uniform}, TITAN Xp execution delivers a
+  \textbf{4.7\(\times\) to 7.0\(\times\)} wall-clock speedup over CPU
+  (e.g., \texttt{AdamW}: \texttt{1.40s} vs.~\texttt{9.47s},
+  \textbf{6.8\(\times\)}; \texttt{RMSProp}: \texttt{1.41s}
+  vs.~\texttt{9.88s}, \textbf{7.0\(\times\)}).
+\item
+  \textbf{Non-stationary sampling reversal:} Unlike the stationary
+  synthetic benchmark, slow-mixing \texttt{markov} top-to-random
+  scheduling overfits single-timestep subgraph topology on Elliptic++,
+  collapsing illicit F1 to 0.00\%--19.43\% (with
+  \texttt{AdamW\ \textbar{}\ markov\ \textbar{}\ fp32} reaching training
+  loss \texttt{0.0002} yet \texttt{0.1873} test ECE). Cross-time
+  \texttt{uniform} and \texttt{block} sampling generalize substantially
+  better (45.70\%--47.60\% illicit F1; 0.0222--0.0316 ECE).
+\item
+  \textbf{\texttt{bf16} precision cliff for curvature methods:}
+  \texttt{fp32} matches \texttt{fp64} closely for first-order adaptive
+  solvers, whereas 7-bit mantissa quantization in \texttt{bf16} breaks
+  positive-definiteness of \texttt{Newton}'s \(364 \times 364\) Hessian,
+  triggering a \texttt{LinAlgError} fallback to damped least-squares
+  (\texttt{H\ +\ 1e-1\ *\ I}), severe divergence
+  (\texttt{loss\ =\ 18.3298}), and parameter drift of \texttt{2.25e6}.
+\end{enumerate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/elliptic_gpu_benchmark.png}
+\caption{Ranked Elliptic++ test illicit F1 (\%) and matched CPU vs. GPU wall-clock runtime speedup (\texttt{fp32}, \texttt{uniform}).}
+\label{fig:elliptic-gpu}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/elliptic_graph_tx_t14_t32.png}
+\caption{Elliptic++ transaction subgraph across train time steps $t=14$ (left) and $t=32$ (right), illustrating structural density and class-ratio drift.}
+\label{fig:elliptic-tx-shift}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/elliptic_graph_ring_t14_t42.png}
+\caption{Elliptic++ causal transaction--wallet ring across $t=14$ (train, left) and $t=42$ (test, right).}
+\label{fig:elliptic-ring-shift}
+\end{figure*}
+
+\iffalse
+
+\begin{figure}
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/elliptic_gpu_benchmark.png}
+
+}
+
+\caption{\textbf{Figure 12.} Ranked Elliptic++ test illicit F1 (\%) and
+matched CPU vs.~GPU wall-clock runtime speedup (fp32, uniform).}
+
+\end{figure}%
+
+\fi
+
+\iffalse
+
+\begin{figure}
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/elliptic_graph_tx_t14_t32.png}
+
+}
+
+\caption{\textbf{Figure 13.} Elliptic++ transaction subgraph across
+train time steps \(t=14\) (left) and \(t=32\) (right), illustrating
+structural density and class-ratio drift.}
+
+\end{figure}%
+
+\fi
+
+\iffalse
+
+\begin{figure}
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/elliptic_graph_ring_t14_t42.png}
+
+}
+
+\caption{\textbf{Figure 14.} Elliptic++ causal transaction--wallet ring
+across \(t=14\) (train, left) and \(t=42\) (test, right).}
+
+\end{figure}%
+
+\fi
+
+\subsubsection{Wallet and Address
+Prediction}\label{wallet-and-address-prediction}
+
+Aggregating
+\(h_v = \operatorname{AGG}\!\left(\{x_i : i \in \mathcal{N}(v)\}\right)\)
+and \(\widehat{p}_v = \sigma(W_oh_v+b_o)\) tests whether address-level
+context improves rare-class detection and how it affects gradient
+variance under cutoff constraints. Wallet-level aggregation pools
+behavioral signals across related transactions of an address,
+potentially revealing multi-step laundering patterns that look ambiguous
+in single transactions while introducing neighborhood variance across
+heavily connected accounts.
+
+\subsubsection{Transaction-Graph
+Prediction}\label{transaction-graph-prediction}
+
+Comparing feature-only MLPs against causal \texttt{GraphSAGE} assesses
+neighborhood gains alongside graph density, width, depth, edge scaling,
+chronological graph safety, and precision drift
+\citep{hamilton2017inductive, velickovic2018graph, xu2019powerful, gilmer2017neural}.
+
+\subsubsection{Sampling Strategies for Imbalanced Temporal Graph
+Data}\label{sampling-strategies-for-imbalanced-temporal-graph-data}
+
+Across \texttt{uniform}, \texttt{markov}, \texttt{block}, stratified,
+and block-weighted strategies, batch positive rate
+\(r_k = \frac{1}{B} \sum_{i\in\mathcal{B}_k} y_i\) and variance
+
+\[
+\widehat{\operatorname{Var}}(r) = \frac{1}{K-1} \sum_{k=1}^{K} (r_k - \overline{r})^2
+\]
+
+track batch class balance alongside gradient variance and predictive
+accuracy, accounting for target distribution shifts and importance
+weights. When positive labels are scarce, minibatches with \(r_k = 0\)
+yield zero classification gradient from positive examples, so monitoring
+\(\widehat{\operatorname{Var}}(r)\) alongside block weights shows
+whether a sampling schedule maintains informative positive coverage
+across steps.
+
+\subsubsection{Temporal Generalization}\label{temporal-generalization}
+
+Comparing train, validation, and test metrics via
+\(\Delta_{\mathrm{temporal}} = M_{\mathrm{test}} - M_{\mathrm{val}}\)
+alongside prevalence, feature, graph-density, and activity shifts
+separates distribution drift from optimizer instability
+\citep{ranshous2017short}.
+
+\subsection{Benchmark Reporting and
+Reproducibility}\label{benchmark-reporting-and-reproducibility}
+
+Pipeline runs log dataset/task IDs, splits, architecture, parameter
+count, optimizer settings, precision, seed, sampler, runtime, metrics,
+and spectral/gradient diagnostics in machine-readable tables:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Exact spectral scaling and mixing diagnostics.
+\item
+  Empirical stationary distribution checks.
+\item
+  Optimization loss and precision drift summaries.
+\item
+  Paired bootstrap contrasts across sampling regimes.
+\item
+  Temporal task/split and model-scaling summaries.
+\item
+  Cross-language validation summaries.
+\end{enumerate}
+
+This structure aligns theoretical spectral checks with optimization
+benchmarks.
+
+\subsection{Interpretation of the Large-Scale
+Experiments}\label{interpretation-of-the-large-scale-experiments}
+
+The unlabeled balanced-word shuffle gives an exact analytical model of
+Markov dependence \citep{diaconis1996logarithmic, choi2016doob}, whereas
+Elliptic++ provides an applied setting with nonstationarity,
+heterogeneous edges, and rare positives
+\citep{weber2019elliptic, elmougy2023ellipticpp}.
+
+The link is methodological---using exact spectral diagnostics to inform
+sampling and optimization analysis---rather than claiming transaction
+graphs obey a balanced-word shuffle.
+
+\subsection{Ablation Studies}\label{ablation-studies}
+
+Controlled ablations isolate the effects of sampling strategy, spectral
+diagnostics, optimizers, precision, and architecture. Table
+\iffalse\fi\ref{tab:ablation-summary} summarizes the principal ablation
+axes, and Table \iffalse\fi\ref{tab:final-summary} consolidates the core
+mathematical objects of the framework inside the main text so readers
+can cross-reference every quantity without flipping back to an appendix
+table.
+
+\subsubsection{Sampling Strategy
+Ablations}\label{sampling-strategy-ablations}
+
+Comparing \texttt{uniform}, \texttt{markov}, \texttt{block}, stratified,
+and block-weighted sampling on matched models, splits, and
+optimizers---including
+\(\Delta_{\mathrm{sampling}} = M_{\mathrm{block}} - M_{\mathrm{uniform}}\)
+and paired contrasts with \texttt{markov}---tests gradient variance,
+class balance, runtime, and validation performance across seeds and
+splits.
+
+\subsubsection{Spectral Diagnostic
+Ablations}\label{spectral-diagnostic-ablations}
+
+Comparing:
+
+\begin{itemize}
+\item
+  No spectral diagnostics.
+\item
+  Spectral-gap monitoring.
+\item
+  Relaxation-time monitoring.
+\item
+  Autocorrelation monitoring.
+\item
+  Combined spectral and autocorrelation diagnostics.
+\item
+  Combined spectral, autocorrelation, and block-weighted estimation.
+\end{itemize}
+
+Tests whether spectral and autocorrelation diagnostics add insight
+beyond loss and gradient norms as dependence indicators rather than
+optimizer rankings.
+
+\subsubsection{Optimizer Ablations}\label{optimizer-ablations}
+
+Comparing \texttt{SGD}, Momentum, \texttt{RMSProp}, \texttt{Adam},
+\texttt{AdamW}, Newton, and damped Newton across learning rates and
+regularization on shared splits and initializations isolates
+optimizer-specific stability and efficiency.
+
+\subsubsection{Precision Ablations}\label{precision-ablations}
+
+Comparing \texttt{fp64}, \texttt{fp32}, and \texttt{bf16} checks
+sensitivity in eigenvalues, row normalization, gradient norms, moment
+buffers, trajectories, and predictions, while distinguishing native
+execution from quantization simulation.
+
+\subsubsection{Architecture Ablations}\label{architecture-ablations}
+
+Varying width, depth, aggregation, and regularization across
+\texttt{MLP} and \texttt{GraphSAGE} under chronological splits tests
+consistency across model families.
+
+\subsection{Statistical Analysis}\label{statistical-analysis}
+
+Across \(S\) seeds, paired differences \(\Delta_s = M_{A,s} - M_{B,s}\),
+mean \(\overline{\Delta} = \frac{1}{S} \sum_{s=1}^{S}\Delta_s\), and
+standard deviation
+\(s_\Delta = \sqrt{\frac{1}{S-1} \sum_{s=1}^{S} (\Delta_s-\overline{\Delta})^2}\)
+anchor seed-paired inference
+\citep{efron1979bootstrap, efron1997improvements}.
+
+\subsubsection{Paired Bootstrap Confidence
+Intervals}\label{paired-bootstrap-confidence-intervals}
+
+Resampling \(S\) seed indices with replacement gives
+\(\overline{\Delta}^{*(b)} = \frac{1}{S} \sum_{s\in I_b}\Delta_s\) and
+percentile interval
+
+\[
+\left[Q_{0.025}(\overline{\Delta}^*), Q_{0.975}(\overline{\Delta}^*)\right],
+\]
+
+alongside normal, \(.632/.632+\), and test-set bootstrap intervals,
+preserving seed pairing while reflecting finite-seed variability rather
+than cross-dataset or cross-period shift
+\citep{efron1979bootstrap, efron1997improvements}.
+
+\subsubsection{Predictive Evaluation}\label{predictive-evaluation}
+
+We report ROC-AUC, PR-AUC,
+\(\operatorname{Precision} = \frac{TP}{TP+FP}\),
+\(\operatorname{Recall} = \frac{TP}{TP+FN}\),
+\(F_1 = 2 \frac{\operatorname{Precision}\cdot\operatorname{Recall}}{\operatorname{Precision}+\operatorname{Recall}}\),
+and
+
+\[
+\begin{aligned}
+\mathrm{BCE}
+&= -\frac{1}{N} \sum_{i=1}^{N} \big[y_i\log(\widehat{p}_i) \\
+&\quad + (1-y_i)\log(1-\widehat{p}_i)\big]
+\end{aligned}
+\]
+
+with validation-chosen thresholds and positive prevalence reported.
+
+\subsubsection{Computational Evaluation}\label{computational-evaluation}
+
+We log total training time, mean epoch time, peak memory, iteration
+count, parameter count, precision, throughput (samples/sec), and
+hardware notes under matched settings where possible.
+
+\subsection{Cross-Language Validation}\label{cross-language-validation}
+
+\texttt{scalespec} and \texttt{scalespecR} are validated across three
+levels.
+
+\subsubsection{Mathematical Agreement}\label{mathematical-agreement}
+
+Deterministic checks compare \(P_n^{(\mathrm{Python})}\) and
+\(P_n^{(\mathrm{R})}\) via
+\(\epsilon_P = \max_{i,j} \left|P_{ij}^{(\mathrm{Python})} - P_{ij}^{(\mathrm{R})}\right|\),
+state enumeration, transition counts, row sums, and theoretical
+multiplicities.
+
+\subsubsection{Numerical Agreement}\label{numerical-agreement}
+
+Numerical checks compare eigenvalues, spectral gaps, relaxation times,
+empirical autocorrelations, block-weighted estimates, gradient
+statistics, and optimization summaries via
+\(\epsilon_z = \frac{|z_{\mathrm{Python}}-z_{\mathrm{R}}|}{|z_{\mathrm{Python}}|+\varepsilon}\)
+with explicit tolerances.
+
+\subsubsection{Experimental Agreement}\label{experimental-agreement}
+
+Experimental checks compare matched configurations across datasets,
+splits, architectures, optimizers, samplers, precisions, and seeds,
+treating RNG differences via statistical distributions rather than
+bit-identical random walks.
+
+\subsection{Scalability and Reproducibility
+Diagnostics}\label{scalability-and-reproducibility-diagnostics}
+
+Dense transition assembly and eigendecomposition scale as
+\(|\Omega_n| = \binom{2n}{n}\), \(\mathcal{O}(|\Omega_n|^2)\) memory,
+and \(\mathcal{O}(|\Omega_n|^3)\) time, so larger systems rely on
+trajectory simulation, sparse/matrix-free methods, and block statistics,
+connecting \(\mathcal{O}(n\log n)\) transforms
+\citep{cooley1965algorithm}, sub-quadratic convolutions
+\citep{karatsuba1962multiplication}, word-RAM/Four-Russians \(\log n\)
+factors \citep{arlazarov1970economical}, and
+\(2^{\mathcal{O}((\log n)^c)}\) symmetry decompositions
+\citep{mednykh2018circulant, mednykh2021cyclic, estelyi2022jacobian} to
+empirical scaling and conditioning.
+
+\begin{theorem}[Chebyshev Sup-Norm Concentration for Trajectory and Block Estimators]
+Consider a stationary balanced-word Markov chain $(X_t)_{t \ge 1}$ on $\Omega_n$ with stationary law $\pi_n(w) = \binom{2n}{n}^{-1}$ and spectral gap $\gamma_n = 1/n$, or a block-weighted estimator $\widehat{\mu}_{\mathrm{SMC}}(f) = \sum_{b=1}^{K} \widehat{\pi}_b \widehat{\mu}_b(f)$ over $K$ blocks with $\widehat{\pi}_b \ge 0$ and $\sum_{b=1}^K \widehat{\pi}_b = 1$. For any centered bounded observable $f_0 = f - \mu_{\pi_n}(f)$ with $\|f_0\|_{\infty} \le M_f$ and finite asymptotic variance $\sigma_{\mathrm{asym}}^2(f_0) = C_{f_0}(0) + 2\sum_{k=1}^{\infty} C_{f_0}(k)$, the trajectory mean $\widehat{\mu}_T(f) = \frac{1}{T}\sum_{t=1}^T f(X_t)$ satisfies the uniform Chebyshev bound across all initial laws $\nu \in \Delta(\Omega_n)$:
+\[
+\begin{aligned}
+&\sup_{\nu \in \Delta(\Omega_n)} \mathbb{P}_{\nu}\!\left(\big|\widehat{\mu}_T(f) - \mu_{\pi_n}(f)\big| \ge \varepsilon\right) \\
+&\quad \le \frac{\operatorname{Var}_{\nu}\!\big(\widehat{\mu}_T(f)\big)}{\varepsilon^2} \\
+&\quad = \frac{1}{T\varepsilon^2}\bigg[C_{f_0}(0) + 2\sum_{k=1}^{T-1}\left(1 - \frac{k}{T}\right) C_{f_0,\nu}(k)\bigg] \\
+&\qquad + \mathcal{O}\!\left(\frac{M_f^2 (1-\gamma_n)^T}{\varepsilon^2}\right),
+\end{aligned}
+\]
+for every $\varepsilon > 0$ and $T \ge 1$. Under $\pi_n$, as $T \to \infty$, the leading variance term scales as $\frac{\sigma_{\mathrm{asym}}^2(f_0)}{T\varepsilon^2} = \mathcal{O}\!\left(\frac{\tau_{\mathrm{int}}(f_0)}{T\varepsilon^2}\right)$, demonstrating that slower mixing ($\gamma_n = 1/n$, $\tau_{\mathrm{rel}} = n$) widens the Chebyshev tail radius at fixed horizon $T$ unless offset by variance-reducing block weights $\widehat{\pi}_b$ in $\widehat{\mu}_{\mathrm{SMC}}$.
+\end{theorem}
+
+The pipeline separates exact mathematical reference calculations,
+numerical spectral approximations, empirical Markov-chain diagnostics,
+and large-scale optimization experiments, while maintaining consistent
+artifact schemas across Python and R under documented tolerances.
+
+\subsection{Limitations and Threats to
+Validity}\label{limitations-and-threats-to-validity}
+
+Several caveats apply when interpreting theoretical and empirical
+outputs.
+
+\subsubsection{Limitations of the Spectral
+Model}\label{limitations-of-the-spectral-model}
+
+Unlabeled balanced-word top-to-random shuffles offer exact spectral
+structure, not the generative dynamics of transaction or wallet graphs,
+so they serve as a diagnostic reference model rather than a literal
+graph transition law.
+
+\subsubsection{Limitations of Exact Spectral
+Computation}\label{limitations-of-exact-spectral-computation}
+
+Because \(|\Omega_n| = \binom{2n}{n}\) grows combinatorially, dense
+transition matrices and eigendecompositions are restricted to small
+\(n\); larger \(n\) requires sparse/matrix-free or empirical
+approximations with reported approximation error.
+
+\subsubsection{Limitations of Markov-Chain
+Sampling}\label{limitations-of-markov-chain-sampling}
+
+Asymptotic \(\gamma_n = 1/n\) does not fix every finite-sample
+estimator, which also depends on initialization, burn-in, observable
+projection, nonstationarity, state restrictions, rare events, and
+dataset-specific minibatch mechanics.
+
+\subsubsection{Limitations of Optimization
+Comparisons}\label{limitations-of-optimization-comparisons}
+
+Iteration counts alone miss differences in Hessian cost, wall-clock
+runtime, memory, learning rates, regularization, initialization,
+architecture, and conditioning, with no single optimizer dominating
+every regime.
+
+\subsubsection{Limitations of Reduced Numerical
+Precision}\label{limitations-of-reduced-numerical-precision}
+
+Quantization simulations (\texttt{to\_bf16\_sim}) approximate
+low-precision rounding without capturing hardware bandwidth, tensor
+cores, kernel fusion, or accumulation rules, so numerical stability and
+speed are evaluated separately.
+
+\subsubsection{Limitations of Temporal Graph
+Evaluation}\label{limitations-of-temporal-graph-evaluation}
+
+Chronological splits prevent lookahead leakage but do not remove
+prevalence shifts, covariate/graph drift, missing labels, or evolving
+transaction mechanics, so Elliptic++ results remain domain-specific.
+
+\subsubsection{Limitations of Cross-Language
+Reproducibility}\label{limitations-of-cross-language-reproducibility}
+
+Differences in RNGs, linear algebra libraries, and floating-point
+ordering mean stochastic runs are compared via distributions and paired
+summaries while deterministic calculations are checked within
+tolerances.
+
+\subsection{Broader Implications}\label{broader-implications}
+
+\subsubsection{Spectral Analysis and Stochastic
+Dependence}\label{spectral-analysis-and-stochastic-dependence}
+
+Eigenvalues, multiplicities, and spectral gaps give exact benchmarks for
+mixing and persistence on finite shuffles
+\citep{mednykh2015laplacians, levin2017markov}.
+
+\subsubsection{Sampling-Aware
+Optimization}\label{sampling-aware-optimization}
+
+Because dependent sampling alters gradient covariance relative to
+independent draws, pairing sampling diagnostics (\texttt{uniform},
+\texttt{markov}, \texttt{block}, block weights, ACF) with optimizer
+evaluation clarifies variance behavior.
+
+\subsubsection{Adaptive Optimization Across Spectral
+Regimes}\label{adaptive-optimization-across-spectral-regimes}
+
+Evaluating sampling, optimization, and numerical regimes jointly
+clarifies how momentum, adaptive scaling, and curvature interact with
+noise, anisotropy, and finite precision.
+
+\subsubsection{Large-Scale Temporal Graph
+Learning}\label{large-scale-temporal-graph-learning}
+
+Separating exact spectral models from empirical graph diagnostics
+supports scalable study of rare events and temporal shift across
+financial and relational networks.
+
+\subsection{Future Research
+Directions}\label{future-research-directions}
+
+\subsubsection{Generalized Multi-Letter State
+Spaces}\label{generalized-multi-letter-state-spaces}
+
+Extending balanced binary words to \(q\) categories with counts
+\(n_1,\ldots,n_q\) gives
+\(|\Omega| = \frac{(n_1+\cdots+n_q)!}{n_1!\cdots n_q!}\) for broader
+categorical chains.
+
+\subsubsection{Nonuniform Transition
+Mechanisms}\label{nonuniform-transition-mechanisms}
+
+Nonuniform insertion weights and state-dependent rules can model richer
+dependent sampling schedules.
+
+\subsubsection{Matrix-Free Spectral
+Computation}\label{matrix-free-spectral-computation}
+
+Sparse operators, matrix-free power/Lanczos methods, randomized linear
+algebra, and trajectory ACF estimators can scale spectral diagnostics to
+larger state spaces.
+
+\subsubsection{Sampling and Optimizer
+Co-Adaptation}\label{sampling-and-optimizer-co-adaptation}
+
+Adapting block or Markov sampling weights to gradient variance,
+imbalance, and dependence requires care---and importance weights when
+needed---so bias and variance remain controlled.
+
+\subsubsection{Curvature-Aware Adaptive
+Methods}\label{curvature-aware-adaptive-methods}
+
+Diagonal Hessians, quasi-Newton updates, low-rank curvature, and
+preconditioning offer scalable middle ground between first-order updates
+and full Newton steps.
+
+\subsubsection{Expanded Temporal Graph
+Benchmarks}\label{expanded-temporal-graph-benchmarks}
+
+Testing across additional transaction, wallet, and interaction graphs
+will evaluate transfer under stronger distribution shifts and scale.
+
+\subsection{Reproducibility and Research
+Artifacts}\label{reproducibility-and-research-artifacts}
+
+Both \texttt{scalespec} and \texttt{scalespecR} run through
+\texttt{./run\_pipeline.sh} and write standardized outputs
+(\texttt{outputs/python/}, \texttt{outputs/r/},
+\texttt{outputs/validation/}, and \texttt{figures/}), with
+\texttt{inject\_results.py} updating verified tables and figures.
+
+Runs record configs, versions, seeds, precisions, and splits, keeping
+synthetic fallbacks strictly separate from Elliptic++ findings.
+
+\subsection{Final Discussion}\label{final-discussion}
+
+This framework links unlabeled balanced-word shuffle spectra
+(\(P(w\to w') = k/(2n)\), \(\pi(w) = 1/\binom{2n}{n}\), \(m_n(j)\),
+\(\gamma_n = 1/n\), \(\tau_{\mathrm{rel}} = n\)), empirical stationarity
+and autocorrelation diagnostics,
+\texttt{uniform}/\texttt{markov}/\texttt{block} sampling, block-weighted
+estimators (\(\widehat{\mu}_{\mathrm{SMC}}\)),
+first-order/adaptive/Newton optimizers, complexity regimes
+(\(\mathcal{O}(n\log n)\), sub-quadratic convolutions,
+word-RAM/Four-Russians \(\log n\) factors,
+\(2^{\mathcal{O}((\log n)^c)}\)), and
+\texttt{fp64}/\texttt{fp32}/\texttt{bf16} precision across
+\texttt{scalespec} and \texttt{scalespecR}.
+
+Rather than treating any single spectral number as a universal optimizer
+ranking, it provides a reproducible methodology for diagnosing how
+sampling dependence, curvature, numerical precision, and model scale
+interact.
+
+\bibliography{references}
+\bibliographystyle{icml2026}
+
+\clearpage
+\appendix
+
+\section{Appendix: Mathematical Proofs and Additional Spectral
+Results}\label{appendix-mathematical-proofs-and-additional-spectral-results}
+
+\subsection{A. Balanced Binary-Word State
+Space}\label{a.-balanced-binary-word-state-space}
+
+On unlabeled balanced binary words of length \(2n\) with \(n\) zeros and
+\(n\) ones (equivalently \(n\) red and \(n\) green symbols),
+
+\[
+\begin{aligned}
+\Omega_n &= \Big\{\, w=(w_1,\ldots,w_{2n}) : w_i \in \{R,G\}, \\
+&\qquad \sum_{i=1}^{2n}\mathbf{1}\{w_i=R\}=n \,\Big\},
+\end{aligned}
+\]
+
+cardinality is \(|\Omega_n| = \binom{2n}{n}\), represented in code as
+binary vectors with \(\sum_{i=1}^{2n}w_i=n\).
+
+\subsubsection{A.1 Top-to-Random Transition
+Operator}\label{a.1-top-to-random-transition-operator}
+
+Popping \(w_1\) from \(w=(w_1,w_2,\ldots,w_{2n})\) and inserting
+uniformly into one of \(2n\) slots gives \(T_r(w)\) and transition
+probability
+
+\[
+\begin{aligned}
+P_n(w,v) &= \frac{1}{2n} \sum_{r=1}^{2n} \mathbf{1}\{T_r(w)=v\} \\
+&= \frac{k(w,v)}{2n},
+\end{aligned}
+\]
+
+summing over all \(k(w,v) \ge 1\) slots that yield unlabeled word \(v\),
+with \(P_n(w,v) \ge 0\) and \(\sum_{v\in\Omega_n}P_n(w,v)=1\).
+
+\subsubsection{A.2 Stationary
+Distribution}\label{a.2-stationary-distribution}
+
+Because each word \(v \in \Omega_n\) has \(2n\) incoming slot
+transitions of weight \(1/(2n)\), \(P_n\) is doubly stochastic and
+satisfies \(\pi_n P_n = \pi_n\) for the uniform law over unlabeled
+words:
+
+\[
+\begin{aligned}
+\pi_n(w) &= \frac{1}{\binom{2n}{n}}, \\
+\mathbb{E}_{\pi_n}[f] &= \frac{1}{|\Omega_n|} \sum_{w\in\Omega_n}f(w).
+\end{aligned}
+\]
+
+\subsubsection{A.3 Letter-Swap Symmetry}\label{a.3-letter-swap-symmetry}
+
+With bit-complement involution
+\(C(w_1,\ldots,w_{2n}) = (1-w_1,\ldots,1-w_{2n})\) on \(\Omega_n\),
+\(P_n C = C P_n\) decomposes function space into symmetric
+(\(V_+ = \{f : Cf = f\}\)) and antisymmetric (\(V_- = \{f : Cf = -f\}\))
+subspaces. Because \(C\) commutes with \(P_n\), any function
+\(f : \Omega_n \to \mathbb{R}\) splits uniquely as
+\(f = \frac{1}{2}(f + Cf) + \frac{1}{2}(f - Cf)\), and the action of
+\(P_n\) never mixes symmetric and antisymmetric components.
+
+\subsection{B. Eigenvalue Structure and Spectral
+Diagnostics}\label{b.-eigenvalue-structure-and-spectral-diagnostics}
+
+For balanced words on \(\Omega_n\), eigenvalues are
+\(\lambda_j = \frac{j}{2n}\) (\(j=0,\ldots,2n-2\)) plus \(1\), with
+\(\frac{2n-1}{2n}\) missing and multiplicities
+
+\[
+\begin{aligned}
+m_n(j) &= \sum_{i=\max(0,L-n+1)}^{\min(L,n-1)} \binom{L}{i}, \\
+L &= 2n-2-j,
+\end{aligned}
+\]
+
+satisfying \(1 + \sum_{j=0}^{2n-2}m_n(j) = \binom{2n}{n}\).
+
+\subsubsection{B.1 Spectral Gap}\label{b.1-spectral-gap}
+
+With \(\lambda_{\mathrm{sub}} = \frac{2n-2}{2n} = 1 - \frac{1}{n}\), we
+obtain \(\boxed{\gamma_n = \frac{1}{n}}\) and
+\(\boxed{\tau_{\mathrm{rel}} = n}\), with
+\(\lambda_{\mathrm{sub}} \to 1\) and \(\gamma_n \to 0\) as
+\(n \to \infty\).
+
+\subsubsection{B.2 Proof Sketch for Theorem 1 (Sup-Norm Expectation
+Asymptotics)}\label{b.2-proof-sketch-for-theorem-1-sup-norm-expectation-asymptotics}
+
+\emph{Proof hint.} Because \(P_n\) arises by projecting the
+top-to-random shuffle on \(S_{2n}\) onto balanced binary words
+\(\Omega_n\) of size \(\binom{2n}{n}\), the chain is irreducible and
+aperiodic on \(\Omega_n\) with eigenvalues \(1\) and \(j/(2n)\)
+(\(0 \le j \le 2n-2\)) and subdominant modulus
+\(|\lambda_{\mathrm{sub}}| = \frac{2n-2}{2n} = 1 - \frac{1}{n}\).
+Expanding \(\nu P_n^t - \pi_n\) over the non-stationary spectral modes
+and applying H"older's inequality to
+\(\sum_{w \in \Omega_n} (\nu P_n^t - \pi_n)(w) f(w)\) yields
+
+\[
+\begin{aligned}
+\big|\mathbb{E}_{\nu}[f(X_t)] - \mu_{\pi_n}(f)\big|
+&\le \|\nu P_n^t - \pi_n\|_1 \|f\|_{\infty} \\
+&\le C_n \|f\|_{\infty} \left(1 - \frac{1}{n}\right)^t,
+\end{aligned}
+\]
+
+taking the supremum over \(\nu \in \Delta(\Omega_n)\) gives the sup-norm
+expectation bound, and summing a geometric autocorrelation series
+\(\rho_f(k) = (1-\gamma_n)^k\) gives
+\(\tau_{\mathrm{int}}(f) = 1 + \frac{2(1-\gamma_n)}{\gamma_n} = 2n - 1\).
+
+\subsubsection{B.3 Proof Sketch for Theorem 2 (Chebyshev Sup-Norm
+Concentration)}\label{b.3-proof-sketch-for-theorem-2-chebyshev-sup-norm-concentration}
+
+\emph{Proof hint.} Centering \(f_0 = f - \mu_{\pi_n}(f)\) so
+\(\mathbb{E}_{\pi_n}[f_0(X_t)] = 0\) and \(\|f_0\|_{\infty} \le M_f\),
+expanding
+\(\operatorname{Var}_{\nu}\!\big(\frac{1}{T}\sum_{t=1}^T f_0(X_t)\big)\)
+into diagonal terms
+\(\frac{1}{T^2}\sum_{t=1}^T \operatorname{Var}_{\nu}(f_0(X_t))\) and
+off-diagonal lag-\(k\) covariances
+\(\frac{2}{T^2}\sum_{1 \le s < t \le T} \operatorname{Cov}_{\nu}(f_0(X_s), f_0(X_t))\)
+bounded geometrically by \((1-\gamma_n)^{t-s}\) via spectral relaxation,
+and applying Chebyshev's inequality
+\(\mathbb{P}_{\nu}(|\widehat{\mu}_T(f) - \mu_{\pi_n}(f)| \ge \varepsilon) \le \varepsilon^{-2}\operatorname{Var}_{\nu}(\widehat{\mu}_T(f))\)
+followed by \(\sup_{\nu \in \Delta(\Omega_n)}\) yields the stated
+concentration bound and
+\(\mathcal{O}(\tau_{\mathrm{int}}(f_0)/(T\varepsilon^2))\) asymptotic
+variance scaling.
+
+\subsubsection{B.4 Eigenvalue Multiplicity
+Validation}\label{b.4-eigenvalue-multiplicity-validation}
+
+For small \(n\), tests verify state count \(\binom{2n}{n}\), row sums,
+uniform stationarity \(1/\binom{2n}{n}\), eigenvalues, multiplicities
+\(m_n(j)\), multiplicity sum, and eigenvalue error
+
+\[
+\epsilon_{\mathrm{eig}} = \max_j \left|\widehat{\lambda}_j - \lambda_j\right|.
+\]
+
+\subsubsection{B.5 Empirical
+Autocorrelation}\label{b.5-empirical-autocorrelation}
+
+For stationary trajectory \(X_0,X_1,\ldots,X_T\) and observable
+\(f : \Omega_n \to \mathbb{R}\) with mean
+\(\overline{f}_T = \frac{1}{T+1} \sum_{t=0}^{T}f(X_t)\), empirical
+lag-\(k\) autocorrelation is
+
+\[
+\begin{aligned}
+\widehat{\rho}_f(k)
+&= \frac{\sum_{t=0}^{T-k} (f(X_t)-\overline{f}_T)(f(X_{t+k})-\overline{f}_T)}{\sum_{t=0}^{T} (f(X_t)-\overline{f}_T)^2},
+\end{aligned}
+\]
+
+yielding \(\rho_f(k) = \lambda^k\) for a single eigenmode with
+eigenvalue \(\lambda\).
+
+\subsubsection{B.6 Integrated Autocorrelation
+Time}\label{b.6-integrated-autocorrelation-time}
+
+For summable autocorrelation,
+\(\tau_{\mathrm{int}} = 1 + 2\sum_{k=1}^{\infty}\rho(k)\) equals
+\(\frac{1+\lambda}{1-\lambda}\) on a single mode \(0 \le \lambda < 1\),
+with effective sample size
+\(N_{\mathrm{eff}} \approx \frac{N}{\tau_{\mathrm{int}}}\) complementing
+\(\tau_{\mathrm{rel}}\).
+
+\subsection{C. Sampling Dependence and Gradient
+Variance}\label{c.-sampling-dependence-and-gradient-variance}
+
+For \(\mathcal{L}(\theta) = \mathbb{E}_{\pi}[\,\ell(\theta;X)\,]\) and
+per-sample gradient \(g(X;\theta) = \nabla_\theta\ell(\theta;X)\) with
+stationary mean \(\mu_g(\theta) = \mathbb{E}_\pi[g(X;\theta)]\), a
+\(B\)-step average
+\(\widehat{g}_B(\theta) = \frac{1}{B} \sum_{t=1}^{B}g(X_t;\theta)\) has
+covariance
+
+\[
+\begin{aligned}
+\operatorname{Cov}(\widehat{g}_B)
+&= \frac{1}{B^2} \sum_{s=1}^{B} \sum_{t=1}^{B} \operatorname{Cov}(g(X_s),g(X_t)) \\
+&= \frac{1}{B}\bigg[\Gamma_0 \\
+&\quad + 2\sum_{k=1}^{B-1} \left(1-\frac{k}{B}\right)\Gamma_k\bigg],
+\end{aligned}
+\]
+
+where \(\Gamma_k = \operatorname{Cov}(g(X_0),g(X_k))\) (reducing to
+\(1/B\) scaling when \(\Gamma_k = 0\) for \(k>0\) and reflecting mode
+alignment and sampler dependence when correlated).
+
+\subsubsection{C.1 Gradient Variance
+Diagnostics}\label{c.1-gradient-variance-diagnostics}
+
+We log empirical gradient dispersion
+
+\[
+\begin{aligned}
+\widehat{V}_g
+&= \frac{1}{B-1} \sum_{t=1}^{B} \big\|g(X_t;\theta) \\
+&\qquad - \widehat{g}_B(\theta)\big\|_2^2
+\end{aligned}
+\]
+
+and lagged sample covariance
+
+\[
+\begin{aligned}
+\widehat{\Gamma}_k
+&= \frac{1}{B-k} \sum_{t=1}^{B-k} (g_t-\widehat{g}_B) \\
+&\qquad \times (g_{t+k}-\widehat{g}_B)^\top
+\end{aligned}
+\]
+
+across \texttt{uniform}, \texttt{markov}, \texttt{block}, stratified,
+and weighted samplers.
+
+\subsection{D. Block-Weighted
+Estimation}\label{d.-block-weighted-estimation}
+
+Across \(K\) blocks \(\mathcal{D} = \bigcup_{b=1}^{K}\mathcal{D}_b\)
+with block estimates
+\(\widehat{\mu}_b = \frac{1}{|\mathcal{D}_b|} \sum_{i\in\mathcal{D}_b}h(x_i)\)
+and weights \(\widehat{\pi}_b \ge 0\)
+(\(\sum_{b=1}^{K}\widehat{\pi}_b=1\)),
+
+\[
+\boxed{\widehat{\mu}_{\mathrm{SMC}} = \sum_{b=1}^{K} \widehat{\pi}_b\widehat{\mu}_b}
+\]
+
+targets population aggregates when weights match target proportions and
+requires importance correction when weights enrich rare classes or
+blocks.
+
+\subsection{E. Optimization Dynamics and
+Convergence}\label{e.-optimization-dynamics-and-convergence}
+
+Minimizing
+\(\mathcal{L}_\lambda(\theta) = \frac{1}{N} \sum_{i=1}^{N}\ell_i(\theta) + \frac{\lambda}{2}\|\theta\|_2^2\)
+with gradient \(g(\theta) = \nabla\mathcal{L}_\lambda(\theta)\) and
+Hessian \(H(\theta) = \nabla^2\mathcal{L}_\lambda(\theta)\) compares
+first-order, momentum, adaptive, and second-order methods.
+
+\subsubsection{E.1 Gradient Descent}\label{e.1-gradient-descent}
+
+GD updates \(\theta_{k+1} = \theta_k - \eta g(\theta_k)\), with
+conditioning \(\kappa(H) = \frac{\lambda_{\max}(H)}{\lambda_{\min}(H)}\)
+governing step and convergence behavior.
+
+\subsubsection{E.2 Momentum-Based
+Optimization}\label{e.2-momentum-based-optimization}
+
+Momentum updates \(m_k = \beta m_{k-1} + g_k\) and
+\(\theta_{k+1} = \theta_k - \eta m_k\), smoothing along aligned
+directions while retaining correlated or noisy gradients longer when
+\(\beta\) is high \citep{polyak1964some, nesterov1983method}.
+
+\subsubsection{E.3 Adaptive
+Optimization}\label{e.3-adaptive-optimization}
+
+\texttt{Adam} updates \(m_k = \beta_1 m_{k-1} + (1-\beta_1)g_k\) and
+\(v_k = \beta_2 v_{k-1} + (1-\beta_2)g_k^2\), applies bias correction
+\(\widehat{m}_k = \frac{m_k}{1-\beta_1^k}\) and
+\(\widehat{v}_k = \frac{v_k}{1-\beta_2^k}\), and updates
+\(\theta_{k+1} = \theta_k - \eta \frac{\widehat{m}_k}{\sqrt{\widehat{v}}_k+\epsilon}\),
+alongside \texttt{AdamW} (decoupled weight decay) and \texttt{RMSProp}
+(squared-gradient scaling)
+\citep{duchi2011adagrad, kingma2015adam, loshchilov2019decoupled}.
+
+\subsubsection{E.4 Newton Optimization}\label{e.4-newton-optimization}
+
+Newton solves \(H_k\Delta\theta_k = -g_k\) and updates
+\(\theta_{k+1} = \theta_k + \Delta\theta_k\), or damped
+\((H_k+\alpha I)\Delta\theta_k = -g_k\) (\(\alpha \ge 0\)), via direct
+linear solves rather than explicit matrix inversion.
+
+\subsubsection{E.5 Local Convergence}\label{e.5-local-convergence}
+
+Under standard smoothness and positive-definiteness assumptions near
+\(\theta^*\), Newton satisfies
+\(\|\theta_{k+1}-\theta^*\| \le C\|\theta_k-\theta^*\|^2\) locally,
+while large models rely on scalable or approximate curvature methods.
+
+\subsection{F. Numerical Precision and Spectral
+Stability}\label{f.-numerical-precision-and-spectral-stability}
+
+We compare \texttt{fp64}, \texttt{fp32}, and \texttt{bf16} (via
+\texttt{to\_bf16\_sim} when simulated) across matrix construction,
+eigensolves, gradients, and optimizer updates
+\citep{higham2002accuracy, micikevicius2018mixed}.
+
+\subsubsection{F.1 Floating-Point
+Representation}\label{f.1-floating-point-representation}
+
+Standard rounding \(\operatorname{fl}(a\circ b) = (a\circ b)(1+\delta)\)
+with \(|\delta| \le u\) ties roundoff error to unit roundoff \(u\) and
+format precision.
+
+\subsubsection{F.2 Spectral
+Perturbation}\label{f.2-spectral-perturbation}
+
+For approximated transition matrix \(\widehat{P} = P + E\), eigenvalue
+error reflects perturbation norm and non-normality, motivating both
+eigenvalue checks and matrix residuals.
+
+\subsubsection{F.3 Transition-Matrix
+Validation}\label{f.3-transition-matrix-validation}
+
+We monitor row-sum error
+\(\epsilon_{\mathrm{row}} = \max_i \left|\sum_j\widehat{P}_{ij}-1\right|\)
+and negativity
+\(\epsilon_{\mathrm{neg}} = \max_{i,j}\max(0,-\widehat{P}_{ij})\).
+
+\subsubsection{F.4 Precision Drift}\label{f.4-precision-drift}
+
+Relative drift against \texttt{fp64},
+
+\[
+\epsilon_{\mathrm{precision}} = \frac{|z_{\mathrm{low}}-z_{\mathrm{fp64}}|}{|z_{\mathrm{fp64}}|+\varepsilon},
+\]
+
+is tracked across gaps, relaxation times, gradient norms, losses,
+updates, and predictions.
+
+\subsubsection{F.5 Precision-Aware
+Optimization}\label{f.5-precision-aware-optimization}
+
+Because low precision can accelerate throughput while smaller
+significands risk accumulation error, we record actual compute precision
+separately from storage or simulated quantization.
+
+\subsection{G. Implementation
+Specifications}\label{g.-implementation-specifications}
+
+Both \texttt{scalespec} and \texttt{scalespecR} cover state enumeration,
+transition construction, exact spectral analysis, Markov simulation,
+empirical stationarity/ACF checks, block-weighted estimation,
+optimization (\texttt{uniform}, \texttt{markov}, \texttt{block}),
+precision diagnostics, paired bootstrap inference, and cross-language
+validation.
+
+\subsubsection{G.1 Python Package
+Structure}\label{g.1-python-package-structure}
+
+The Python package layout is:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{scalespec/}
+\NormalTok{|{-}{-} \_\_init\_\_.py}
+\NormalTok{|{-}{-} states.py}
+\NormalTok{|{-}{-} transitions.py}
+\NormalTok{|{-}{-} spectral.py}
+\NormalTok{|{-}{-} markov\_chain.py}
+\NormalTok{|{-}{-} sampling.py}
+\NormalTok{|{-}{-} block\_weights.py}
+\NormalTok{|{-}{-} optimization.py}
+\NormalTok{|{-}{-} precision.py}
+\NormalTok{|{-}{-} diagnostics.py}
+\NormalTok{|{-}{-} inference.py}
+\NormalTok{|{-}{-} datasets.py}
+\NormalTok{|{-}{-} models.py}
+\NormalTok{\textasciigrave{}{-}{-} pipeline.py}
+\end{Highlighting}
+\end{Shaded}
+
+Module roles are:
+
+\begin{itemize}
+\item
+  \texttt{states.py}: balanced binary-word enumeration.
+\item
+  \texttt{transitions.py}: top-to-random transition probabilities
+  (\(k/(2n)\)).
+\item
+  \texttt{spectral.py}: eigenvalues, multiplicities \(m_n(j)\), gaps
+  \(\gamma_n\), and relaxation times \(\tau_{\mathrm{rel}}\).
+\item
+  \texttt{markov\_chain.py}: trajectory simulation (\texttt{f\_first},
+  \texttt{f\_half}), ACF, \(\tau_{\mathrm{int}}\), and \(\mathrm{ESS}\).
+\item
+  \texttt{sampling.py}: \texttt{uniform}, \texttt{markov}, and
+  \texttt{block} minibatch sampling.
+\item
+  \texttt{block\_weights.py}: block-weighted estimation.
+\item
+  \texttt{optimization.py}: first-order, momentum, adaptive, and Newton
+  solvers across precisions and samplers.
+\item
+  \texttt{precision.py}: \texttt{bf16} quantization simulation and
+  relative drift.
+\item
+  \texttt{diagnostics.py}: summary statistics and empirical stationary
+  checks (\(\hat{\pi}_T\) vs.~\(1/\binom{2n}{n}\)).
+\item
+  \texttt{inference.py}: paired bootstrap differences and intervals.
+\item
+  \texttt{datasets.py}: temporal block and dataset generators.
+\item
+  \texttt{models.py}: \texttt{MLP} and \texttt{GraphSAGE} forward
+  losses.
+\item
+  \texttt{pipeline.py}: CLI orchestration and CSV/JSON/figure export.
+\end{itemize}
+
+\subsubsection{G.2 R Package Structure}\label{g.2-r-package-structure}
+
+The mirrored R package layout is:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{scalespecR/}
+\NormalTok{|{-}{-} DESCRIPTION}
+\NormalTok{|{-}{-} NAMESPACE}
+\NormalTok{|{-}{-} R/}
+\NormalTok{|   |{-}{-} states.R}
+\NormalTok{|   |{-}{-} transitions.R}
+\NormalTok{|   |{-}{-} spectral.R}
+\NormalTok{|   |{-}{-} markov\_chain.R}
+\NormalTok{|   |{-}{-} sampling.R}
+\NormalTok{|   |{-}{-} block\_weights.R}
+\NormalTok{|   |{-}{-} optimization.R}
+\NormalTok{|   |{-}{-} precision.R}
+\NormalTok{|   |{-}{-} diagnostics.R}
+\NormalTok{|   |{-}{-} inference.R}
+\NormalTok{|   |{-}{-} datasets.R}
+\NormalTok{|   \textasciigrave{}{-}{-} pipeline.R}
+\NormalTok{\textasciigrave{}{-}{-} tests/}
+\NormalTok{    |{-}{-} test\_states.R}
+\NormalTok{    |{-}{-} test\_transitions.R}
+\NormalTok{    |{-}{-} test\_spectral.R}
+\NormalTok{    \textasciigrave{}{-}{-} test\_cross\_language.R}
+\end{Highlighting}
+\end{Shaded}
+
+\texttt{scalespecR} mirrors the mathematical definitions and core
+workflows of \texttt{scalespec}.
+
+\subsubsection{G.3 Canonical Output
+Schema}\label{g.3-canonical-output-schema}
+
+Both packages emit compatible CSV/JSON records with explicit handling of
+missing or inapplicable fields rather than fabrication.
+
+\subsubsection{G.4 Testing and
+Validation}\label{g.4-testing-and-validation}
+
+Unit tests verify \(|\Omega_n| = \binom{2n}{n}\),
+\(P_n\mathbf{1} = \mathbf{1}\), \(\pi_nP_n = \pi_n\), and
+\(1 + \sum_j m_n(j) = \binom{2n}{n}\), along with:
+
+\begin{itemize}
+\item
+  Balanced state counts.
+\item
+  Letter-count preservation across transitions.
+\item
+  Nonnegative transition probabilities.
+\item
+  Valid state membership along trajectories.
+\item
+  Empirical stationary frequencies approaching \(1/\binom{2n}{n}\).
+\item
+  Cross-language agreement within tolerances.
+\end{itemize}
+
+Optimizer and stochastic tests check finiteness, algorithm behavior, and
+seed-level statistical summaries.
+
+\subsubsection{G.5 Reproducibility
+Configuration}\label{g.5-reproducibility-configuration}
+
+A representative \texttt{config.yaml} configuration is:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{project}\KeywordTok{:}
+\AttributeTok{  }\FunctionTok{name}\KeywordTok{:}\AttributeTok{ scalespec}
+\AttributeTok{  }\FunctionTok{seed}\KeywordTok{:}\AttributeTok{ }\DecValTok{42}
+
+\FunctionTok{spectral}\KeywordTok{:}
+\AttributeTok{  }\FunctionTok{n\_values}\KeywordTok{:}\AttributeTok{ }\KeywordTok{[}\DecValTok{2}\KeywordTok{,}\AttributeTok{ }\DecValTok{3}\KeywordTok{,}\AttributeTok{ }\DecValTok{4}\KeywordTok{,}\AttributeTok{ }\DecValTok{5}\KeywordTok{]}
+\AttributeTok{  }\FunctionTok{exact}\KeywordTok{:}\AttributeTok{ }\CharTok{true}
+\AttributeTok{  }\FunctionTok{simulate\_markov\_chain}\KeywordTok{:}\AttributeTok{ }\CharTok{true}
+
+\FunctionTok{optimization}\KeywordTok{:}
+\AttributeTok{  }\FunctionTok{methods}\KeywordTok{:}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ SGD}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ Momentum}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ RMSProp}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ Adam}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ AdamW}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ Newton}
+\AttributeTok{  }\FunctionTok{learning\_rates}\KeywordTok{:}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ }\FloatTok{0.001}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ }\FloatTok{0.01}
+
+\FunctionTok{precision}\KeywordTok{:}
+\AttributeTok{  }\FunctionTok{modes}\KeywordTok{:}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ fp64}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ fp32}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ bf16}
+
+\FunctionTok{models}\KeywordTok{:}
+\AttributeTok{  }\FunctionTok{architectures}\KeywordTok{:}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ MLP}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ GraphSAGE}
+\AttributeTok{  }\FunctionTok{hidden\_widths}\KeywordTok{:}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ }\DecValTok{32}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ }\DecValTok{64}
+\AttributeTok{    }\KeywordTok{{-}}\AttributeTok{ }\DecValTok{128}
+
+\FunctionTok{inference}\KeywordTok{:}
+\AttributeTok{  }\FunctionTok{paired\_bootstrap}\KeywordTok{:}\AttributeTok{ }\CharTok{true}
+\AttributeTok{  }\FunctionTok{confidence\_level}\KeywordTok{:}\AttributeTok{ }\FloatTok{0.95}
+\AttributeTok{  }\FunctionTok{bootstrap\_replicates}\KeywordTok{:}\AttributeTok{ }\DecValTok{2000}
+\end{Highlighting}
+\end{Shaded}
+
+Runs record dataset settings, hardware, and software versions alongside
+this configuration.
+
+\subsection{H. Supplementary Experimental
+Notes}\label{h.-supplementary-experimental-notes}
+
+Experimental summaries and diagnostics are populated from pipeline
+outputs rather than hand-filled placeholders.
+
+\subsubsection{H.1 Spectral Scaling Across Balanced Word
+Spaces}\label{h.1-spectral-scaling-across-balanced-word-spaces}
+
+For half-length \(n\), \(|\Omega_n| = \binom{2n}{n}\) and dense
+transition matrices contain \(|\Omega_n|^2\) entries (\(36\) for
+\(n=2\), \(400\) for \(n=3\), \(4900\) for \(n=4\), \(63504\) for
+\(n=5\), and \(853776\) for \(n=6\)). Quadratic growth in
+\(|\Omega_n|^2\) and cubic dense eigensolver cost motivate
+sparse/matrix-free and trajectory diagnostics as \(n\) increases.
+
+\subsubsection{H.2 Optimization Benchmark
+Matrix}\label{h.2-optimization-benchmark-matrix}
+
+Each benchmarked optimizer is tracked by its gradient history buffer,
+curvature mechanism, and primary diagnostic alongside loss trajectories,
+gradient norms, gradient variance, update norms, runtime, precision
+drift, and learning-rate sensitivity.
+
+\subsubsection{H.3 Temporal Prediction
+Benchmark}\label{h.3-temporal-prediction-benchmark}
+
+Chronological splits on Elliptic++ (\texttt{tx\_node},
+\texttt{addr\_wallet}, and \texttt{tx\_graph} with train \(t \le 34\),
+validation \(34 < t \le 41\), and test \(t > 41\)) and configurable
+binary classification splits on synthetic data are evaluated separately
+across transaction and wallet tasks due to differing units and class
+imbalance, reporting precision, recall, F1, ROC-AUC, and PR-AUC
+\citep{weber2019elliptic, elmougy2023ellipticpp}.
+
+\subsection{I. Additional Statistical
+Diagnostics}\label{i.-additional-statistical-diagnostics}
+
+\subsubsection{I.1 Integrated Autocorrelation
+Time}\label{i.1-integrated-autocorrelation-time}
+
+For stationary scalar series \(X_1,\ldots,X_T\) with
+\(\rho(k) = \frac{\operatorname{Cov}(X_t,X_{t+k})}{\operatorname{Var}(X_t)}\),
+\(\tau_{\mathrm{int}} = 1 + 2\sum_{k=1}^{\infty}\rho(k)\), truncated
+estimate
+\(\widehat{\tau}_{\mathrm{int}} = 1 + 2\sum_{k=1}^{K}\widehat{\rho}(k)\),
+and effective sample size
+\(N_{\mathrm{eff}} \approx \frac{T}{\widehat{\tau}_{\mathrm{int}}}\),
+observable persistence differs from worst-case relaxation time
+\(\tau_{\mathrm{rel}}\).
+
+\subsubsection{I.2 Block-Weighted
+Estimation}\label{i.2-block-weighted-estimation}
+
+Across \(K\) blocks with
+\(\widehat{\mu}_b = \frac{1}{N_b} \sum_{i\in\Omega_b}f(X_i)\) and
+weights \(\widehat{\pi}_b \ge 0\) (\(\sum_{b=1}^{K}\widehat{\pi}_b=1\)),
+\(\widehat{\mu}_{\mathrm{SMC}} = \sum_{b=1}^{K}\widehat{\pi}_b\widehat{\mu}_b\)
+uses \(\widehat{\pi}_b = 1/K\) or \(\widehat{\pi}_b = N_b/\sum_r N_r\),
+separating population weighting from rare-class oversampling.
+
+\subsubsection{I.3 Gradient Variance Across
+Blocks}\label{i.3-gradient-variance-across-blocks}
+
+For block gradients \(g_{b,k}\) and weighted gradient
+\(\widehat{g}_k = \sum_{b=1}^{K}\widehat{\pi}_b g_{b,k}\), covariance is
+
+\[
+\begin{aligned}
+\operatorname{Cov}(\widehat{g}_k)
+&= \sum_{b=1}^{K} \sum_{r=1}^{K} \widehat{\pi}_b\widehat{\pi}_r \\
+&\quad \times \operatorname{Cov}(g_{b,k},g_{r,k}),
+\end{aligned}
+\]
+
+capturing both within-block and cross-block dependence.
+
+\subsubsection{I.4 Paired Bootstrap
+Comparisons}\label{i.4-paired-bootstrap-comparisons}
+
+For paired seed differences \(\Delta_s = M_{A,s} - M_{B,s}\) and mean
+\(\overline{\Delta} = \frac{1}{S}\sum_{s=1}^{S}\Delta_s\), bootstrapping
+seed indices preserves pairing, with seeds, time windows, and datasets
+treated as distinct statistical units
+\citep{efron1979bootstrap, efron1997improvements}.
+
+\subsection{J. Supplementary Figure
+Specifications}\label{j.-supplementary-figure-specifications}
+
+Pipeline figures are generated directly from code outputs.
+
+\subsubsection{J.1 Autocorrelation and Effective Sample
+Size}\label{j.1-autocorrelation-and-effective-sample-size}
+
+Autocorrelation and \(\mathrm{ESS}\) plots show lag on the horizontal
+axis, \(\rho(k)\) or \(\mathrm{ESS}\) on the vertical axis, observable
+curves, reference lines, and \(\tau_{\mathrm{int}}\) / i.i.d. baselines.
+
+\subsubsection{J.2 Optimization Stability Across Precision
+Regimes}\label{j.2-optimization-stability-across-precision-regimes}
+
+Precision plots track relative discrepancy
+
+\[
+\epsilon_k = \frac{\|\theta_k^{(q)}-\theta_k^{(\mathrm{fp64})}\|_2}{\|\theta_k^{(\mathrm{fp64})}\|_2+\varepsilon}
+\]
+
+across iterations \(k\) for loss, gradients, and parameters.
+
+\subsubsection{J.3 Scaling Across Model
+Widths}\label{j.3-scaling-across-model-widths}
+
+Width scaling across \(h \in \{32,64,128\}\) reports parameter counts,
+training time, peak memory, gradient time, curvature cost, and
+validation performance to separate algorithmic scaling from hardware
+effects.
+
+\subsection{K. Limitations and Scope}\label{k.-limitations-and-scope}
+
+Key scope limits are:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Combinatorial \(|\Omega_n| = \binom{2n}{n}\) restricts dense exact
+  spectral calculations to small \(n\).
+\item
+  Unlabeled balanced-word shuffles are a reference model rather than a
+  universal law for temporal data.
+\item
+  Reference chain spectra do not automatically fix the mixing of
+  arbitrary minibatch samplers.
+\item
+  Rare-class or block reweighting can shift the target objective unless
+  corrected.
+\item
+  Full Hessians are costly in high dimensions, requiring approximations.
+\item
+  Simulated quantization (\texttt{to\_bf16\_sim}) differs from
+  hardware-native low-precision execution.
+\end{enumerate}
+
+Spectral diagnostics therefore complement---rather than
+replace---empirical optimization and validation checks.
+
+\subsection{L. Extended Research
+Directions}\label{l.-extended-research-directions}
+
+\subsubsection{L.1 Multi-Letter State
+Spaces}\label{l.1-multi-letter-state-spaces}
+
+Words over \(q\) symbols with counts \(n_1,\ldots,n_q\) have
+\(|\Omega| = \frac{(n_1+\cdots+n_q)!}{n_1!\cdots n_q!}\), generalizing
+the binary chain.
+
+\subsubsection{L.2 Alternative Shuffle
+Dynamics}\label{l.2-alternative-shuffle-dynamics}
+
+Comparing top-to-random shuffles against other insertion or permutation
+dynamics clarifies which spectral features are chain-specific
+\citep{diaconis1986shuffling, aldous2014reversible}.
+
+\subsubsection{L.3 Approximate Curvature
+Methods}\label{l.3-approximate-curvature-methods}
+
+Hessian-vector products, conjugate gradients, and low-rank or diagonal
+curvature approximations extend second-order diagnostics to larger
+models.
+
+\subsubsection{L.4 Temporal Graph
+Learning}\label{l.4-temporal-graph-learning}
+
+Further tests on evolving graphs under shifting prevalence and structure
+will probe chronological generalization and leakage safeguards
+\citep{weber2019elliptic, elmougy2023ellipticpp}.
+
+\subsubsection{L.5 Cross-Language and Large-Scale
+Benchmarking}\label{l.5-cross-language-and-large-scale-benchmarking}
+
+Automated tests, CI, larger temporal graphs, and shared configs can
+further strengthen \texttt{scalespec} and \texttt{scalespecR} parity.
+
+\section{Appendix A. Mathematical Proofs and Additional Spectral
+Results}\label{appendix-a.-mathematical-proofs-and-additional-spectral-results}
+
+\subsection{A.1 State-Space
+Cardinality}\label{a.1-state-space-cardinality}
+
+For unlabeled balanced words
+\(\Omega_n = \left\{ w\in\{R,G\}^{2n} : N_R(w)=N_G(w)=n \right\}\),
+choosing \(n\) positions out of \(2n\) gives
+\(\boxed{|\Omega_n| = \binom{2n}{n}}\), scaling asymptotically as
+\(\binom{2n}{n} \sim \frac{4^n}{\sqrt{\pi n}}\) by Stirling's formula.
+
+\subsection{A.2 Transition Matrix
+Construction}\label{a.2-transition-matrix-construction}
+
+Removing \(w_1\) from \(w=(w_1,w_2,\ldots,w_{2n})\) and inserting
+uniformly into one of \(2n\) slots gives \(T_r(w)\) and
+
+\[
+\begin{aligned}
+P_n(w,v) &= \frac{1}{2n} \sum_{r=1}^{2n} \mathbf{1}\{T_r(w)=v\} \\
+&= \frac{k(w,v)}{2n},
+\end{aligned}
+\]
+
+summing over all \(k(w,v)\) slots producing unlabeled word \(v\), with
+\(P_n(w,v) \ge 0\) and \(\sum_{v\in\Omega_n}P_n(w,v)=1\).
+
+\subsection{A.3 Stationary
+Distribution}\label{a.3-stationary-distribution}
+
+Because each unlabeled word \(v\in\Omega_n\) receives \(2n\) slot
+transitions of weight \(1/(2n)\), the uniform distribution
+\(\pi_n(w) = \frac{1}{\binom{2n}{n}}\) is stationary
+(\(\pi_n P_n = \pi_n\)), and the chain is irreducible and aperiodic on
+\(\Omega_n\).
+
+\subsection{A.4 Eigenvalue Structure}\label{a.4-eigenvalue-structure}
+
+Projecting the permutation shuffle onto unlabeled balanced words yields
+eigenvalues
+
+\[
+\boxed{\lambda_j = \frac{j}{2n}, \quad j=0,1,\ldots,2n-2}
+\]
+
+plus \(1\), omitting \(\frac{2n-1}{2n}\), with
+\(\lambda_{\mathrm{sub}} = \frac{2n-2}{2n} = 1 - \frac{1}{n}\),
+\(\boxed{\gamma_n = 1 - |\lambda_{\mathrm{sub}}| = \frac{1}{n}}\), and
+\(\boxed{\tau_{\mathrm{rel}} = n}\)
+\citep{diaconis1996logarithmic, choi2016doob}.
+
+\subsection{A.5 Eigenvalue
+Multiplicities}\label{a.5-eigenvalue-multiplicities}
+
+For \(j=0,\ldots,2n-2\) and \(L=2n-2-j\), the multiplicity is
+
+\[
+\boxed{m_n(j) = \sum_{i=\max(0,L-n+1)}^{\min(L,n-1)} \binom{L}{i},}
+\]
+
+with \(1 + \sum_{j=0}^{2n-2}m_n(j) = \binom{2n}{n}\). For \(n=2\)
+(\(|\Omega_2|=6\)), multiplicities are \(1\) for \(\lambda=1\), \(1\)
+for \(\lambda=1/2\) (\(j=2\)), \(2\) for \(\lambda=1/4\) (\(j=1\)), and
+\(2\) for \(\lambda=0\) (\(j=0\)), summing to \(6\); for \(n=3\)
+(\(|\Omega_3|=20\)), multiplicities are \(1\) for \(\lambda=1\), \(1\)
+for \(\lambda=2/3\) (\(j=4\)), \(2\) for \(\lambda=1/2\) (\(j=3\)),
+\(4\) for \(\lambda=1/3\) (\(j=2\)), \(6\) for \(\lambda=1/6\)
+(\(j=1\)), and \(6\) for \(\lambda=0\) (\(j=0\)), summing to \(20\).
+
+\subsection{A.6 Letter-Swap Symmetry}\label{a.6-letter-swap-symmetry}
+
+With \(S(R)=G\), \(S(G)=R\), \(S^2=I\), and \(P_n S = S P_n\),
+\(V = V_+ \oplus V_-\) splits symmetric and antisymmetric functions
+invariant under \(P_n\)
+\citep{mednykh2015laplacians, mednykh2018circulant}.
+
+\subsection{A.7 Spectral Relaxation and
+Mixing}\label{a.7-spectral-relaxation-and-mixing}
+
+For an irreducible, aperiodic chain on \(\Omega_n\) with
+\(\gamma_n = \frac{1}{n}\) and \(\tau_{\mathrm{rel}} = n\),
+\(\tau_{\mathrm{rel}}\) measures slowest non-unit mode decay rather than
+exact total-variation mixing time \(t_{\mathrm{mix}}(\epsilon)\) (which
+also depends on initial state, cardinality, multiplicities, and
+non-normality) \citep{levin2017markov, aldous2014reversible}.
+
+\section{Appendix B. Connection Between Spectral Dependence and
+Optimization}\label{appendix-b.-connection-between-spectral-dependence-and-optimization}
+
+\subsection{B.1 Autocovariance of Gradient
+Estimates}\label{b.1-autocovariance-of-gradient-estimates}
+
+For stationary scalar gradient component \(G_k\) with
+\(C(r) = \operatorname{Cov}(G_k,G_{k+r})\),
+
+\[
+\begin{aligned}
+\operatorname{Var}\!\left(\frac{1}{T}\sum_{k=1}^{T}G_k\right)
+&= \frac{1}{T^2}\bigg[TC(0) \\
+&\quad + 2\sum_{r=1}^{T-1}(T-r)C(r)\bigg] \\
+&\approx \frac{C(0)}{T}\tau_{\mathrm{int}},
+\end{aligned}
+\]
+
+showing how positive serial correlation reduces effective sample
+information.
+
+\subsection{B.2 Spectral
+Representation}\label{b.2-spectral-representation}
+
+The spectral density
+\(f(\omega) = \frac{1}{2\pi} \sum_{r=-\infty}^{\infty} C(r)e^{-ir\omega}\)
+highlights low-frequency persistence in gradient and residual series.
+
+\subsection{B.3 Implications for
+Momentum}\label{b.3-implications-for-momentum}
+
+Expanding \(m_k = \beta m_{k-1} + (1-\beta)g_k\) as
+
+\[
+\begin{aligned}
+m_k &= (1-\beta) \sum_{r=0}^{k-1} \beta^r g_{k-r} \\
+&\quad + \beta^k m_0
+\end{aligned}
+\]
+
+shows momentum filters correlated gradients, motivating joint reporting
+of autocorrelation and momentum statistics
+\citep{polyak1964some, nesterov1983method}.
+
+\subsection{B.4 Implications for Adaptive Second
+Moments}\label{b.4-implications-for-adaptive-second-moments}
+
+Because \(v_k = \beta_2 v_{k-1} + (1-\beta_2)g_k^2\) depends on squared
+gradients \(g_k^2\), tracking autocorrelation for both \(g_k\) and
+\(g_k^2\) gives a fuller picture of adaptive scaling
+\citep{duchi2011adagrad, kingma2015adam, loshchilov2019decoupled}.
+
+\subsection{B.5 Interpretation of Spectral
+Diagnostics}\label{b.5-interpretation-of-spectral-diagnostics}
+
+The top-to-random chain provides a clean mathematical reference for
+dependence, block estimation, spectral numerics, and optimizer behavior,
+while empirical measurement remains necessary for dataset-specific
+minibatch samplers.
+
+\section{Appendix C. Implementation
+Validation}\label{appendix-c.-implementation-validation}
+
+\subsection{C.1 Deterministic Tests}\label{c.1-deterministic-tests}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ImportTok{from}\NormalTok{ math }\ImportTok{import}\NormalTok{ comb}
+\ImportTok{import}\NormalTok{ numpy }\ImportTok{as}\NormalTok{ np}
+
+\KeywordTok{def}\NormalTok{ validate\_transition\_matrix(P, n, atol}\OperatorTok{=}\FloatTok{1e{-}10}\NormalTok{):}
+\NormalTok{    expected }\OperatorTok{=}\NormalTok{ comb(}\DecValTok{2} \OperatorTok{*}\NormalTok{ n, n)}
+
+    \ControlFlowTok{assert}\NormalTok{ P.shape }\OperatorTok{==}\NormalTok{ (expected, expected)}
+    \ControlFlowTok{assert}\NormalTok{ np.}\BuiltInTok{all}\NormalTok{(np.isfinite(P))}
+    \ControlFlowTok{assert}\NormalTok{ np.}\BuiltInTok{all}\NormalTok{(P }\OperatorTok{\textgreater{}=} \OperatorTok{{-}}\NormalTok{atol)}
+
+\NormalTok{    row\_sums }\OperatorTok{=}\NormalTok{ P.}\BuiltInTok{sum}\NormalTok{(axis}\OperatorTok{=}\DecValTok{1}\NormalTok{)}
+
+    \ControlFlowTok{assert}\NormalTok{ np.allclose(}
+\NormalTok{        row\_sums,}
+        \FloatTok{1.0}\NormalTok{,}
+\NormalTok{        atol}\OperatorTok{=}\NormalTok{atol}
+\NormalTok{    )}
+
+\NormalTok{    stationary }\OperatorTok{=}\NormalTok{ np.full(}
+\NormalTok{        expected,}
+        \FloatTok{1.0} \OperatorTok{/}\NormalTok{ expected}
+\NormalTok{    )}
+
+    \ControlFlowTok{assert}\NormalTok{ np.allclose(}
+\NormalTok{        stationary }\OperatorTok{@}\NormalTok{ P,}
+\NormalTok{        stationary,}
+\NormalTok{        atol}\OperatorTok{=}\NormalTok{atol}
+\NormalTok{    )}
+
+    \ControlFlowTok{return} \VariableTok{True}
+\end{Highlighting}
+\end{Shaded}
+
+\texttt{scalespecR} checks the same invariants.
+
+\subsection{C.2 Spectral Tests}\label{c.2-spectral-tests}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ validate\_spectrum(eigenvalues, n, atol}\OperatorTok{=}\FloatTok{1e{-}8}\NormalTok{):}
+\NormalTok{    expected }\OperatorTok{=}\NormalTok{ np.array(}
+\NormalTok{        [j }\OperatorTok{/}\NormalTok{ (}\DecValTok{2} \OperatorTok{*}\NormalTok{ n) }\ControlFlowTok{for}\NormalTok{ j }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(}\DecValTok{2} \OperatorTok{*}\NormalTok{ n }\OperatorTok{{-}} \DecValTok{1}\NormalTok{)]}
+\NormalTok{    )}
+
+\NormalTok{    expected }\OperatorTok{=}\NormalTok{ np.concatenate(}
+\NormalTok{        [np.array([}\FloatTok{1.0}\NormalTok{]), expected]}
+\NormalTok{    )}
+
+\NormalTok{    observed }\OperatorTok{=}\NormalTok{ np.sort(}
+\NormalTok{        np.real\_if\_close(eigenvalues)}
+\NormalTok{    )}
+
+\NormalTok{    target }\OperatorTok{=}\NormalTok{ np.sort(expected)}
+
+    \ControlFlowTok{assert} \BuiltInTok{len}\NormalTok{(observed) }\OperatorTok{==} \BuiltInTok{len}\NormalTok{(target)}
+
+    \ControlFlowTok{assert}\NormalTok{ np.allclose(}
+\NormalTok{        observed,}
+\NormalTok{        target,}
+\NormalTok{        atol}\OperatorTok{=}\NormalTok{atol}
+\NormalTok{    )}
+
+    \ControlFlowTok{return} \VariableTok{True}
+\end{Highlighting}
+\end{Shaded}
+
+Repeating each \(j/(2n)\) by \(m_n(j)\) checks algebraic multiplicities
+as well as eigenvalues, alongside residual checks.
+
+\subsection{C.3 Cross-Language
+Validation}\label{c.3-cross-language-validation}
+
+Python and R are compared on word enumeration, indexing, transition
+probabilities, stationary laws, multiplicities \(m_n(j)\), spectral
+gaps, relaxation times, and block estimators using tolerances for
+floating-point values and distributions for stochastic runs.
+
+\subsection{C.4 Experiment-Level
+Validation}\label{c.4-experiment-level-validation}
+
+Before reporting results, runs verify chronological splits,
+training-only preprocessing and class weights, no validation/test
+leakage into training, documented hyperparameters and precisions, and
+matching bootstrap intervals.
+
+\section{Appendix D. Software and
+Reproducibility}\label{appendix-d.-software-and-reproducibility}
+
+\subsection{D.1 Execution}\label{d.1-execution}
+
+Provisioned via \texttt{bootstrap.sh} and executed via
+\texttt{chmod\ +x\ run\_pipeline.sh\ \&\&\ ./run\_pipeline.sh} (with
+optional \texttt{-\/-seed}, \texttt{-\/-lr}, and \texttt{-\/-qmd}
+overrides), the workflow installs and tests \texttt{scalespec}
+(\texttt{pytest}), runs the Python pipeline
+(\texttt{scalespec.pipeline}), installs and tests \texttt{scalespecR},
+executes \texttt{validate\_cross\_lang.py}, and renders the Quarto
+manuscript via \texttt{inject\_results.py} and \texttt{quarto\ render}.
+
+\subsection{D.2 Expected Output
+Structure}\label{d.2-expected-output-structure}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{outputs/}
+\NormalTok{|{-}{-} python/}
+\NormalTok{|   |{-}{-} spectral\_results.csv}
+\NormalTok{|   |{-}{-} markov\_chain\_results.csv}
+\NormalTok{|   |{-}{-} optimization\_results.csv}
+\NormalTok{|   |{-}{-} precision\_results.csv}
+\NormalTok{|   \textasciigrave{}{-}{-} experiment\_metadata.json}
+\NormalTok{|{-}{-} r/}
+\NormalTok{|   |{-}{-} spectral\_results.csv}
+\NormalTok{|   |{-}{-} markov\_chain\_results.csv}
+\NormalTok{|   |{-}{-} optimization\_results.csv}
+\NormalTok{|   \textasciigrave{}{-}{-} experiment\_metadata.json}
+\NormalTok{|{-}{-} validation/}
+\NormalTok{|   |{-}{-} cross\_language\_comparison.csv}
+\NormalTok{|   \textasciigrave{}{-}{-} validation\_summary.json}
+\NormalTok{\textasciigrave{}{-}{-} figures/}
+\NormalTok{    |{-}{-} network\_partition.pdf}
+\NormalTok{    |{-}{-} spectral\_gap.pdf}
+\NormalTok{    |{-}{-} autocorrelation.pdf}
+\NormalTok{    |{-}{-} scaling\_regime.pdf}
+\NormalTok{    \textasciigrave{}{-}{-} trajectories\_bars.pdf}
+\end{Highlighting}
+\end{Shaded}
+
+\texttt{run\_pipeline.sh} creates output directories automatically and
+fails rather than masking errors when tests or cross-language checks
+fail.
+
+\section{Appendix E. Final Mathematical
+Summary}\label{appendix-e.-final-mathematical-summary}
+
+Tables
+\iffalse\fi\ref{tab:laplacian-bridge}--\iffalse\fi\ref{tab:final-summary}
+consolidate spectral correspondences, sampling trade-offs, optimizer
+diagnostics, experimental configurations, canonical output schemas,
+optimization regimes, ablation axes, and core mathematical objects of
+framework.
+
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{8pt}
+\small
+\caption{Exact algebraic correspondence between transition operator $P$ and normalized random-walk Laplacian $L_{\mathrm{rw}} = I - P$.}
+\label{tab:laplacian-bridge}
+\begin{tabular}{llll}
+\toprule
+\textbf{Mode} & \textbf{Transition Matrix $P$} & \textbf{Normalized Laplacian $L_{\mathrm{rw}} = I - P$} & \textbf{Physical / Geometric Meaning} \\
+\midrule
+1st (Stationary) & $\lambda_1 = 1$ & $\mu_1 = 1 - 1 = 0$ & Equilibrium / uniform constant mode \\
+2nd (Bottleneck) & $\lambda_2$ (second largest) & $\mu_2 = 1 - \lambda_2$ (smallest non-zero) & Spectral gap / algebraic connectivity \\
+$i$-th Mode & $\lambda_i$ & $\mu_i = 1 - \lambda_i$ & Higher-frequency local oscillations \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+\textbf{Mode} & \textbf{Transition Matrix \$P\$} & \textbf{Normalized
+Laplacian \$L\_\{\textbackslash mathrm\{rw\}\} = I - P\$} &
+\textbf{Physical / Geometric Meaning} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1st (Stationary) & \$\textbackslash lambda\_1 = 1\$ &
+\$\textbackslash mu\_1 = 1 - 1 = 0\$ & Equilibrium / uniform constant
+mode \\
+2nd (Bottleneck) & \$\textbackslash lambda\_2\$ (second largest) &
+\$\textbackslash mu\_2 = 1 - \textbackslash lambda\_2\$ (smallest
+non-zero) & Spectral gap / algebraic connectivity \\
+\$i\$-th Mode & \$\textbackslash lambda\_i\$ & \$\textbackslash mu\_i =
+1 - \textbackslash lambda\_i\$ & Higher-frequency local oscillations \\
+\end{longtable}
+}
+
+\fi
+
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{8pt}
+\small
+\caption{Comparison of minibatch sampling strategies across serial correlation, gradient variance, and role in \texttt{scalespec}.}
+\label{tab:sampler-tradeoffs}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}@{}}
+\toprule
+\textbf{Strategy} & \textbf{Serial Correlation} & \textbf{Gradient Variance} & \textbf{Practical Role in \texttt{scalespec}} \\
+\midrule
+Uniform (i.i.d.) & None ($\tau_{\mathrm{int}} = 1$) & Lowest (gold standard) & Ideal baseline under free random access \\
+Markov (Top-to-Random) & Controlled ($\gamma_n = 1/n$) & Intermediate ($\propto \tau_{\mathrm{int}}$) & Models streaming/shuffle dependence with spectral bounds \\
+Contiguous Block & High (sticky within block) & Highest drift across blocks & Stress-tests worst-case temporal correlation \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+\textbf{Strategy} & \textbf{Serial Correlation} & \textbf{Gradient
+Variance} & \textbf{Practical Role in \texttt{scalespec}} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Uniform (i.i.d.) & None
+(\$\textbackslash tau\_\{\textbackslash mathrm\{int\}\} = 1\$) & Lowest
+(gold standard) & Ideal baseline under free random access \\
+Markov (Top-to-Random) & Controlled (\$\textbackslash gamma\_n = 1/n\$)
+& Intermediate (\$\textbackslash propto
+\textbackslash tau\_\{\textbackslash mathrm\{int\}\}\$) & Models
+streaming/shuffle dependence with spectral bounds \\
+Contiguous Block & High (sticky within block) & Highest drift across
+blocks & Stress-tests worst-case temporal correlation \\
+\end{longtable}
+}
+
+\fi
+
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{8pt}
+\small
+\caption{Optimization methods and their principal diagnostic characteristics.}
+\label{tab:optimizer-comparison}
+\begin{tabular}{llll}
+\toprule
+\textbf{Method} & \textbf{Gradient history} & \textbf{Curvature information} & \textbf{Main diagnostic} \\
+\midrule
+Gradient Descent & Current gradient & None & Conditioning sensitivity \\
+SGD & Current minibatch & None & Gradient variance \\
+Momentum & First moment & None & Directional persistence \\
+RMSProp & Squared-gradient average & Diagonal scaling & Scale adaptation \\
+Adam & First and second moments & Diagonal scaling & Moment stability \\
+AdamW & First and second moments & Diagonal scaling & Regularization behavior \\
+Newton & Current gradient & Full Hessian & Curvature sensitivity \\
+Damped Newton & Current gradient & Regularized Hessian & Numerical stability \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+\textbf{Method} & \textbf{Gradient history} & \textbf{Curvature
+information} & \textbf{Main diagnostic} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Gradient Descent & Current gradient & None & Conditioning sensitivity \\
+SGD & Current minibatch & None & Gradient variance \\
+Momentum & First moment & None & Directional persistence \\
+RMSProp & Squared-gradient average & Diagonal scaling & Scale
+adaptation \\
+Adam & First and second moments & Diagonal scaling & Moment stability \\
+AdamW & First and second moments & Diagonal scaling & Regularization
+behavior \\
+Newton & Current gradient & Full Hessian & Curvature sensitivity \\
+Damped Newton & Current gradient & Regularized Hessian & Numerical
+stability \\
+\end{longtable}
+}
+
+\fi
+
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{8pt}
+\small
+\caption{Principal experimental dimensions and configurations across \texttt{scalespec} and \texttt{scalespecR}.}
+\label{tab:benchmark-matrix}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Configurations} \\
+\midrule
+Model architecture & MLP, GraphSAGE \\
+Optimization & GD, SGD, Momentum, RMSProp, Adam, AdamW, Newton \\
+Precision & fp64, fp32, bf16 \\
+Hidden width & 32, 64, 128 \\
+Batch size & 64, 128, 256 \\
+Sampling & Independent (\texttt{uniform}), Markovian (\texttt{markov}), block-weighted / contiguous (\texttt{block}) \\
+State-space size & Multiple balanced-word lengths ($n \in \{2, 3, 4, 5\}$ and extended sweeps) \\
+Statistical replication & Multiple paired random seeds with percentile bootstrap intervals \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+\textbf{Dimension} & \textbf{Configurations} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Model architecture & MLP, GraphSAGE \\
+Optimization & GD, SGD, Momentum, RMSProp, Adam, AdamW, Newton \\
+Precision & fp64, fp32, bf16 \\
+Hidden width & 32, 64, 128 \\
+Batch size & 64, 128, 256 \\
+Sampling & Independent (\texttt{uniform}), Markovian (\texttt{markov}),
+block-weighted / contiguous (\texttt{block}) \\
+State-space size & Multiple balanced-word lengths (\$n \textbackslash in
+\textbackslash\{2, 3, 4, 5\textbackslash\}\$ and extended sweeps) \\
+Statistical replication & Multiple paired random seeds with percentile
+bootstrap intervals \\
+\end{longtable}
+}
+
+\fi
+
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{8pt}
+\small
+\caption{Canonical output schema shared by the Python and R implementations.}
+\label{tab:schema}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}@{}}
+\toprule
+\textbf{Field} & \textbf{Description} \\
+\midrule
+\texttt{experiment\_id} & Unique experiment identifier \\
+\texttt{dataset} & Dataset identifier \\
+\texttt{task} & Prediction task \\
+\texttt{seed} & Experimental random seed \\
+\texttt{model} & Architecture \\
+\texttt{optimizer} & Optimization algorithm \\
+\texttt{sampling\_method} & Sampling configuration \\
+\texttt{precision} & Numerical precision \\
+\texttt{spectral\_gap} & Estimated or exact spectral gap \\
+\texttt{relaxation\_time} & Relaxation-time diagnostic \\
+\texttt{gradient\_variance} & Gradient variance estimate \\
+\texttt{train\_loss} & Training objective \\
+\texttt{val\_loss} & Validation objective \\
+\texttt{roc\_auc} & ROC-AUC \\
+\texttt{pr\_auc} & PR-AUC \\
+\texttt{runtime\_seconds} & Total execution time \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+\textbf{Field} & \textbf{Description} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{experiment\_id} & Unique experiment identifier \\
+\texttt{dataset} & Dataset identifier \\
+\texttt{task} & Prediction task \\
+\texttt{seed} & Experimental random seed \\
+\texttt{model} & Architecture \\
+\texttt{optimizer} & Optimization algorithm \\
+\texttt{sampling\_method} & Sampling configuration \\
+\texttt{precision} & Numerical precision \\
+\texttt{spectral\_gap} & Estimated or exact spectral gap \\
+\texttt{relaxation\_time} & Relaxation-time diagnostic \\
+\texttt{gradient\_variance} & Gradient variance estimate \\
+\texttt{train\_loss} & Training objective \\
+\texttt{val\_loss} & Validation objective \\
+\texttt{roc\_auc} & ROC-AUC \\
+\texttt{pr\_auc} & PR-AUC \\
+\texttt{runtime\_seconds} & Total execution time \\
+\end{longtable}
+}
+
+\fi
+
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{8pt}
+\small
+\caption{Summary of sampling, optimization, and numerical regimes.}
+\label{tab:regimes}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
+\toprule
+\textbf{Regime} & \textbf{Sampling characteristics} & \textbf{Optimization characteristics} & \textbf{Primary diagnostics} \\
+\midrule
+Fast relaxation & Lower temporal dependence & More rapidly decorrelating gradients & Spectral gap, autocorrelation \\
+Slow relaxation & Persistent temporal dependence & Potentially inflated gradient covariance & Relaxation time, ESS \\
+Well-conditioned & Sampling-dependent & More uniform curvature & Hessian spectrum, convergence \\
+Ill-conditioned & Sampling-dependent & Uneven curvature and sensitivity & Condition number, gradient norm \\
+High precision & Numerically stable reference & More reliable accumulation & \texttt{fp64} discrepancies \\
+Reduced precision & Representation-dependent & Potential rounding and accumulation errors & Precision drift \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}llll@{}}
+\toprule\noalign{}
+\textbf{Regime} & \textbf{Sampling characteristics} &
+\textbf{Optimization characteristics} & \textbf{Primary diagnostics} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Fast relaxation & Lower temporal dependence & More rapidly decorrelating
+gradients & Spectral gap, autocorrelation \\
+Slow relaxation & Persistent temporal dependence & Potentially inflated
+gradient covariance & Relaxation time, ESS \\
+Well-conditioned & Sampling-dependent & More uniform curvature & Hessian
+spectrum, convergence \\
+Ill-conditioned & Sampling-dependent & Uneven curvature and sensitivity
+& Condition number, gradient norm \\
+High precision & Numerically stable reference & More reliable
+accumulation & \texttt{fp64} discrepancies \\
+Reduced precision & Representation-dependent & Potential rounding and
+accumulation errors & Precision drift \\
+\end{longtable}
+}
+
+\fi
+
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{8pt}
+\small
+\caption{Summary of the ablation framework across sampling, spectral, optimizer, and precision dimensions.}
+\label{tab:ablation-summary}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}@{}}
+\toprule
+\textbf{Component} & \textbf{Ablation dimension} & \textbf{Primary evaluation} \\
+\midrule
+Sampling & Uniform vs.\ block-weighted & Gradient variance, PR-AUC \\
+Spectral analysis & Gap vs.\ autocorrelation & Dependence diagnostics \\
+Optimization & SGD vs.\ adaptive methods & Convergence and stability \\
+Curvature & First-order vs.\ Newton & Conditioning and computational cost \\
+Precision & \texttt{fp64}, \texttt{fp32}, \texttt{bf16} & Numerical drift \\
+Architecture & MLP vs.\ GraphSAGE & Predictive performance \\
+Implementation & Python vs.\ R & Cross-language agreement \\
+Scaling & Increasing model and dataset size & Time and memory \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+\textbf{Component} & \textbf{Ablation dimension} & \textbf{Primary
+evaluation} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Sampling & Uniform vs.\textbackslash{} block-weighted & Gradient
+variance, PR-AUC \\
+Spectral analysis & Gap vs.\textbackslash{} autocorrelation & Dependence
+diagnostics \\
+Optimization & SGD vs.\textbackslash{} adaptive methods & Convergence
+and stability \\
+Curvature & First-order vs.\textbackslash{} Newton & Conditioning and
+computational cost \\
+Precision & \texttt{fp64}, \texttt{fp32}, \texttt{bf16} & Numerical
+drift \\
+Architecture & MLP vs.\textbackslash{} GraphSAGE & Predictive
+performance \\
+Implementation & Python vs.\textbackslash{} R & Cross-language
+agreement \\
+Scaling & Increasing model and dataset size & Time and memory \\
+\end{longtable}
+}
+
+\fi
+
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{10pt}
+\small
+\caption{Summary of the principal mathematical objects across the spectral and optimization framework.}
+\label{tab:final-summary}
+\begin{tabular}{ll}
+\toprule
+\textbf{Quantity} & \textbf{Definition} \\
+\midrule
+State space & $\Omega_n$ \\
+State-space size & $\binom{2n}{n}$ \\
+Transition matrix & $P_n$ \\
+Stationary distribution & $\pi_n(w)=1/\binom{2n}{n}$ \\
+Eigenvalues & $1$ and $j/(2n)$ \\
+Subdominant eigenvalue & $1-1/n$ \\
+Spectral gap & $1/n$ \\
+Relaxation time & $n$ \\
+Block estimator & $\sum_b\widehat\pi_b\widehat\mu_b$ \\
+Gradient covariance & $\operatorname{Cov}(g_k)$ \\
+Integrated autocorrelation & $1+2\sum_{r\ge 1}\rho(r)$ \\
+Effective sample size & $T/\widehat\tau_{\mathrm{int}}$ \\
+Optimization curvature & $H(\theta)$ \\
+Condition number & $\lambda_{\max}(H)/\lambda_{\min}(H)$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\iffalse
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+\textbf{Quantity} & \textbf{Definition} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+State space & \$\textbackslash Omega\_n\$ \\
+State-space size & \$\textbackslash binom\{2n\}\{n\}\$ \\
+Transition matrix & \$P\_n\$ \\
+Stationary distribution &
+\$\textbackslash pi\_n(w)=1/\textbackslash binom\{2n\}\{n\}\$ \\
+Eigenvalues & \$1\$ and \$j/(2n)\$ \\
+Subdominant eigenvalue & \$1-1/n\$ \\
+Spectral gap & \$1/n\$ \\
+Relaxation time & \$n\$ \\
+Block estimator &
+\$\textbackslash sum\_b\textbackslash widehat\textbackslash pi\_b\textbackslash widehat\textbackslash mu\_b\$ \\
+Gradient covariance & \$\textbackslash operatorname\{Cov\}(g\_k)\$ \\
+Integrated autocorrelation &
+\$1+2\textbackslash sum\_\{r\textbackslash ge
+1\}\textbackslash rho(r)\$ \\
+Effective sample size &
+\$T/\textbackslash widehat\textbackslash tau\_\{\textbackslash mathrm\{int\}\}\$ \\
+Optimization curvature & \$H(\textbackslash theta)\$ \\
+Condition number &
+\$\textbackslash lambda\_\{\textbackslash max\}(H)/\textbackslash lambda\_\{\textbackslash min\}(H)\$ \\
+\end{longtable}
+}
+
+\fi
+
+Connecting exact spectral structure, empirical stationary and
+autocorrelation diagnostics,
+\texttt{uniform}/\texttt{markov}/\texttt{block} sampling, block-weighted
+estimators, numerical precision, and optimization dynamics within a
+reproducible Python/R workflow provides a clear basis for studying
+dependent stochastic optimization.
+
+
+\end{document}
