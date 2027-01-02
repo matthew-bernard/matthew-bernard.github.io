@@ -7,7 +7,7 @@ Visit the live site here: [https://matthew-bernard.github.io/](https://matthew-b
 
 ## Featured Work
 
-- **[Scalable Optimization Across Spectral Regimes of Top-to-Random Shuffles (December 16, 2026)](https://github.com/matthew-bernard/ScaleSpec/blob/main/paper.pdf)** — [Project Page](https://matthew-bernard.github.io/ScaleSpec/index.html) · [Homepage](https://matthew-bernard.github.io)
+- **[Scalable Optimization Across Spectral Regimes of Top-to-Random Shuffles](https://github.com/matthew-bernard/ScaleSpec/blob/main/paper.pdf)** (December 16, 2026)
 
   A dual-language (Python & R) spectral optimization method integrating spectral analysis, Markov dependence-aware sampling, stochastic gradient estimation, adaptive optimization, and empirical validation for scalable learning on temporal graphs, demonstrated through synthetic benchmarks and real-world temporal networks, including Elliptic++.
 
