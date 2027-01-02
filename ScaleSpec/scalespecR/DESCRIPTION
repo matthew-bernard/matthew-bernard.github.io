@@ -1,6 +1,0 @@
-Package: scalespecR
-Type: Package
-Title: Mirrored Spectral Scaling Diagnostics in R
-Version: 0.1.0
-Description: Exact spectral analysis and optimization diagnostics mirrored with scalespec.
-License: MIT
