@@ -1,6 +1,6 @@
-# Research & Code -- Notes, Preprints, Data Outputs, and Code
+# Statistical & ML research
 
-Research notes, preprints, data outputs, and code across statistics, machine learning, and spectral methods.
+papers, preprints, data outputs, and code across statistical and machine learning methods.
 
 ## Live Site
 Visit the live site here: [https://matthew-bernard.github.io/](https://matthew-bernard.github.io/)

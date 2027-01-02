@@ -9,7 +9,7 @@ project:
     - "TRS-Spectrum-2026-11-03/paper.qmd"
 
 website:
-  title: "Research & Code — Matthew Bernard"
+  title: "Statistics & ML research"
   site-url: "https://matthew-bernard.github.io"
   sidebar:
     style: "docked"
